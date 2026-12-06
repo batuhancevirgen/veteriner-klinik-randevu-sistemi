@@ -1,0 +1,14 @@
+﻿@model VeterinerKlinikRandevuSistemi.Models.VeterinerHekim
+
+<h1>Veteriner Hekimi Düzenle</h1>
+
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+    <div class="mb-3">
+        <label asp-for="HekimAdSoyad" class="form-label">Ad soyad</label>
+        <input asp-for="HekimAdSoyad" class="form-control" required />
+        <span asp-validation-for="HekimAdSoyad" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+</form>

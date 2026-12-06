@@ -1,0 +1,12 @@
+﻿@model VeterinerKlinikRandevuSistemi.Models.VeterinerHekim
+
+<h1>Veteriner Hekimi Sil</h1>
+
+<p><strong>@Model.HekimAdSoyad</strong> adlı hekimin profilini silmek istiyor musun?</p>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <button type="submit" class="btn btn-danger">Sil</button>
+    <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+</form>

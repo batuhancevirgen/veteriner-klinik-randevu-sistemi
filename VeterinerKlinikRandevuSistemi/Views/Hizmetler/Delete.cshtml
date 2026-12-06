@@ -1,0 +1,12 @@
+﻿@model VeterinerKlinikRandevuSistemi.Models.Hizmetler
+
+<h1>Hizmeti Sil</h1>
+
+<p><strong>@Model.Ad</strong> hizmetini silmek istiyor musun?</p>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <button type="submit" class="btn btn-danger">Sil</button>
+    <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+</form>

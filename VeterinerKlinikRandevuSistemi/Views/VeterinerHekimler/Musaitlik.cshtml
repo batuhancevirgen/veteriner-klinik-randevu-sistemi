@@ -1,0 +1,58 @@
+﻿@model IEnumerable<VeterinerKlinikRandevuSistemi.Models.HekimMusaitlik>
+
+@{
+    string[] gunAdlari =
+        ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+}
+
+<h1>@ViewBag.HekimAdi · Müsaitlik Saatleri</h1>
+
+@if (TempData["MusaitlikHatasi"] is string hata)
+{
+    <p class="alert alert-danger" role="alert">@hata</p>
+}
+
+<form asp-action="Musaitlik" asp-route-id="@ViewBag.HekimId" method="post" class="mb-3">
+    <div class="mb-3">
+        <label for="gun" class="form-label">Gün</label>
+        <select id="gun" name="gun" class="form-select" required>
+            <option value="">Gün seç</option>
+            @foreach (var gun in Enum.GetValues<DayOfWeek>())
+            {
+                <option value="@gun">@gunAdlari[(int)gun]</option>
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label for="baslangicSaat" class="form-label">Başlangıç saati</label>
+        <input id="baslangicSaat" name="baslangicSaat"
+               type="time" class="form-control" required />
+    </div>
+
+    <div class="mb-3">
+        <label for="bitisSaat" class="form-label">Bitiş saati</label>
+        <input id="bitisSaat" name="bitisSaat"
+               type="time" class="form-control" required />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Saat Ekle</button>
+    <a asp-action="Index" class="btn btn-secondary">Hekim listesine dön</a>
+</form>
+
+@if (Model.Any())
+{
+    <ul class="list-group">
+        @foreach (var kayit in Model)
+        {
+            <li class="list-group-item">
+                @gunAdlari[(int)kayit.Gun]
+                @kayit.BaslangicSaat.ToString("HH:mm")–@kayit.BitisSaat.ToString("HH:mm")
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p>Henüz müsaitlik saati eklenmedi.</p>
+}

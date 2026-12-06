@@ -1,0 +1,20 @@
+﻿<h1>Yeni Veteriner Hekim Ekle</h1>
+
+<form asp-action="Create" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label for="adSoyad" class="form-label">Ad soyad</label>
+        <input id="adSoyad" name="adSoyad" class="form-control"
+               value="@ViewContext.ModelState["adSoyad"]?.AttemptedValue" required />
+    </div>
+
+    <div class="mb-3">
+        <label for="eposta" class="form-label">Mevcut hesabın e-postası</label>
+        <input id="eposta" name="eposta" type="email" class="form-control"
+               value="@ViewContext.ModelState["eposta"]?.AttemptedValue" required />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Index" class="btn btn-secondary">Listeye dön</a>
+</form>

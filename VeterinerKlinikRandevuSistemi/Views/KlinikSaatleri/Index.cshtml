@@ -1,0 +1,57 @@
+﻿@model IEnumerable<VeterinerKlinikRandevuSistemi.Models.KlinikCalismaSaat>
+
+@{
+    string[] gunAdlari =
+        ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+}
+
+<h1>Klinik Çalışma Saatleri</h1>
+
+@if (TempData["KlinikSaatHatasi"] is string hata)
+{
+    <p class="alert alert-danger" role="alert">@hata</p>
+}
+
+<form asp-action="Create" method="post" class="mb-3">
+    <div class="mb-3">
+        <label for="gun" class="form-label">Gün</label>
+        <select id="gun" name="gun" class="form-select" required>
+            <option value="">Gün seç</option>
+            @foreach (var gun in Enum.GetValues<DayOfWeek>())
+            {
+                <option value="@gun">@gunAdlari[(int)gun]</option>
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label for="acilisSaat" class="form-label">Açılış saati</label>
+        <input id="acilisSaat" name="acilisSaat"
+               type="time" class="form-control" required />
+    </div>
+
+    <div class="mb-3">
+        <label for="kapanisSaat" class="form-label">Kapanış saati</label>
+        <input id="kapanisSaat" name="kapanisSaat"
+               type="time" class="form-control" required />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Çalışma Saati Ekle</button>
+</form>
+
+@if (Model.Any())
+{
+    <ul class="list-group">
+        @foreach (var kayit in Model)
+        {
+            <li class="list-group-item">
+                @gunAdlari[(int)kayit.Gun]
+                @(kayit.AcilisSaat.ToString("HH:mm"))–@(kayit.KapanisSaat.ToString("HH:mm"))
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p>Henüz klinik çalışma saati eklenmedi.</p>
+}

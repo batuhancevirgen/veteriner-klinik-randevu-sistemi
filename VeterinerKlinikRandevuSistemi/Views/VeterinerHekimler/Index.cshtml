@@ -1,0 +1,30 @@
+﻿@model IEnumerable<VeterinerKlinikRandevuSistemi.Models.VeterinerHekim>
+
+<h1>Veteriner Hekimler</h1>
+<a asp-action="Create" class="btn btn-primary mb-3">Yeni Hekim Ekle</a>
+
+@if (!Model.Any())
+{
+    <p>Henüz veteriner hekim eklenmedi.</p>
+}
+else
+{
+    <ul class="list-group">
+        @foreach (var hekim in Model)
+        {
+            <li class="list-group-item">
+                @hekim.HekimAdSoyad
+                <a asp-action="Edit" asp-route-id="@hekim.Id"
+                   class="btn btn-outline-primary btn-sm ms-2">Düzenle</a>
+                <a asp-action="HizmetAta" asp-route-id="@hekim.Id"
+                   class="btn btn-outline-primary btn-sm">Hizmet Ata</a>
+                <a asp-action="UzmanlikAta" asp-route-id="@hekim.Id"
+                   class="btn btn-outline-primary btn-sm">Uzmanlık Ata</a>
+                <a asp-action="Musaitlik" asp-route-id="@hekim.Id"
+                   class="btn btn-outline-primary btn-sm">Müsaitlik Saatleri</a>
+                <a asp-action="Delete" asp-route-id="@hekim.Id"
+                   class="btn btn-outline-danger btn-sm">Sil</a>
+            </li>
+        }
+    </ul>
+}

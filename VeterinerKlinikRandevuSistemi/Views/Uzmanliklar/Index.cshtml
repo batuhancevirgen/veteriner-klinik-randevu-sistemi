@@ -1,0 +1,28 @@
+﻿@model IEnumerable<VeterinerKlinikRandevuSistemi.Models.Uzmanlik>
+
+<h1>Uzmanlık Alanları</h1>
+
+@if (TempData["UzmanlikHatasi"] is string hata)
+{
+    <p class="alert alert-danger" role="alert">@hata</p>
+}
+
+<form asp-action="Create" method="post" class="mb-3">
+    <label for="ad" class="form-label">Uzmanlık adı</label>
+    <input id="ad" name="ad" class="form-control mb-2" required />
+    <button type="submit" class="btn btn-primary">Uzmanlık Ekle</button>
+</form>
+
+@if (Model.Any())
+{
+    <ul class="list-group">
+        @foreach (var uzmanlik in Model)
+        {
+            <li class="list-group-item">@uzmanlik.Ad</li>
+        }
+    </ul>
+}
+else
+{
+    <p>Henüz uzmanlık alanı eklenmedi.</p>
+}

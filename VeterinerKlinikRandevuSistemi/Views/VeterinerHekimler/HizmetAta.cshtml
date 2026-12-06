@@ -1,0 +1,23 @@
+﻿@model VeterinerKlinikRandevuSistemi.Models.VeterinerHekim
+
+<h1>Hekime Hizmet Ata</h1>
+<p>@Model.HekimAdSoyad</p>
+
+@if (TempData["HizmetAtamaMesaji"] is string mesaj)
+{
+    <p class="alert alert-success" role="status">@mesaj</p>
+}
+
+<form asp-action="HizmetAta" asp-route-id="@Model.Id" method="post">
+    <div class="mb-3">
+        <label for="hizmetId" class="form-label">Hizmet</label>
+        <select id="hizmetId" name="hizmetId"
+                asp-items="ViewBag.HizmetSecenekleri"
+                class="form-select" required>
+            <option value="">Hizmet seç</option>
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Ata</button>
+    <a asp-action="Index" class="btn btn-secondary">Listeye dön</a>
+</form>

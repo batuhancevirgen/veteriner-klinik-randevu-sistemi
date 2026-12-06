@@ -1,0 +1,29 @@
+﻿@model VeterinerKlinikRandevuSistemi.Models.Hizmetler
+
+<h1>Yeni Hizmet Ekle</h1>
+
+<form asp-action="Create" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Ad" class="form-label">Hizmet adı</label>
+        <input asp-for="Ad" class="form-control" required />
+        <span asp-validation-for="Ad" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="MuayeneSure" class="form-label">Süre (dakika)</label>
+        <input asp-for="MuayeneSure" type="number" min="1" step="1"
+               class="form-control" required />
+        <span asp-validation-for="MuayeneSure" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Ucret" class="form-label">Ücret (TL)</label>
+        <input asp-for="Ucret" class="form-control" required />
+        <span asp-validation-for="Ucret" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Index" class="btn btn-secondary">Listeye dön</a>
+</form>
