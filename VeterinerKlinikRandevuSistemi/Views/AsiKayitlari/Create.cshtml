@@ -1,0 +1,47 @@
+﻿@model IEnumerable<VeterinerKlinikRandevuSistemi.Models.EvcilHayvan>
+
+<h1>Aşı Kaydı Ekle</h1>
+
+@if (TempData["AsiHatasi"] is string hata)
+{
+    <p class="alert alert-danger" role="alert">@hata</p>
+}
+
+@if (TempData["AsiBasari"] is string mesaj)
+{
+    <p class="alert alert-success" role="status">@mesaj</p>
+}
+
+<form asp-action="Create" method="post">
+    <div class="mb-3">
+        <label for="evcilHayvanId" class="form-label">Evcil hayvan</label>
+        <select id="evcilHayvanId" name="evcilHayvanId" class="form-select" required>
+            <option value="">Hayvan seç</option>
+            @foreach (var hayvan in Model)
+            {
+                <option value="@hayvan.Id">
+                    @hayvan.HayvanAd (@hayvan.Sahip?.Email) · #@hayvan.Id
+                </option>
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label for="asiAdi" class="form-label">Aşı adı</label>
+        <input id="asiAdi" name="asiAdi" class="form-control" required />
+    </div>
+
+    <div class="mb-3">
+        <label for="asiTarih" class="form-label">Uygulama tarihi</label>
+        <input id="asiTarih" name="asiTarih" type="date" class="form-control" required />
+    </div>
+
+    <div class="mb-3">
+        <label for="birdahakiDozTarih" class="form-label">Sonraki doz tarihi (isteğe bağlı)</label>
+        <input id="birdahakiDozTarih" name="birdahakiDozTarih"
+               type="date" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-controller="Admin" asp-action="Index" class="btn btn-secondary">Panele dön</a>
+</form>

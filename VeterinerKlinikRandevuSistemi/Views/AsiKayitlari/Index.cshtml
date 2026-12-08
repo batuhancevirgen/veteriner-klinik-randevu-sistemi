@@ -1,0 +1,38 @@
+﻿@model IEnumerable<VeterinerKlinikRandevuSistemi.Models.AsiKayit>
+
+<h1>Aşı Kayıtları</h1>
+
+<a asp-action="Create" class="btn btn-primary mb-3">Aşı Kaydı Ekle</a>
+
+@if (!Model.Any())
+{
+    <p>Henüz aşı kaydı eklenmedi.</p>
+}
+@if (TempData["AsiBasari"] is string mesaj)
+{
+    <p class="alert alert-success" role="status">@mesaj</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th scope="col">Evcil hayvan</th>
+                <th scope="col">Aşı</th>
+                <th scope="col">Uygulama tarihi</th>
+                <th scope="col">Sonraki doz</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var kayit in Model)
+            {
+                <tr>
+                    <td>@(kayit.EvcilHayvan?.HayvanAd ?? "Hayvan bulunamadı") (#@kayit.EvcilHayvanId)</td>
+                    <td>@kayit.AsiAdi</td>
+                    <td>@(kayit.AsiTarih.ToString("dd.MM.yyyy"))</td>
+                    <td>@(kayit.BirdahakiDozTarih?.ToString("dd.MM.yyyy") ?? "Belirlenmedi")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

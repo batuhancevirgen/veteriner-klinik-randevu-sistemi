@@ -1,0 +1,35 @@
+﻿@model VeterinerKlinikRandevuSistemi.Models.EvcilHayvan
+
+<h1>Evcil Hayvan Ekle</h1>
+
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="HayvanAd" class="form-label">Hayvan adı</label>
+        <input asp-for="HayvanAd" class="form-control" required />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="HayvanTur" class="form-label">Tür</label>
+        <input asp-for="HayvanTur" class="form-control" required />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="HayvanIrk" class="form-label">Irk</label>
+        <input asp-for="HayvanIrk" class="form-control" required />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="HayvanDogumTarih" class="form-label">Doğum tarihi</label>
+        <input asp-for="HayvanDogumTarih" type="date" class="form-control" required />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="HayvanKg" class="form-label">Kilo (kg)</label>
+        <input asp-for="HayvanKg" inputmode="decimal" class="form-control" required />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+</form>

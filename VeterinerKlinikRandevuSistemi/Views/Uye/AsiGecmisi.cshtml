@@ -1,0 +1,32 @@
+﻿@model IEnumerable<VeterinerKlinikRandevuSistemi.Models.AsiKayit>
+
+<h1>@(ViewData["HayvanAdi"]) · Aşı Geçmişi</h1>
+
+@if (!Model.Any())
+{
+    <p>Bu hayvan için henüz aşı kaydı yok.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th scope="col">Aşı</th>
+                <th scope="col">Uygulama tarihi</th>
+                <th scope="col">Sonraki doz</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var kayit in Model)
+            {
+                <tr>
+                    <td>@kayit.AsiAdi</td>
+                    <td>@(kayit.AsiTarih.ToString("dd.MM.yyyy"))</td>
+                    <td>@(kayit.BirdahakiDozTarih?.ToString("dd.MM.yyyy") ?? "Belirlenmedi")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a asp-action="Index" class="btn btn-secondary">Üye paneline dön</a>

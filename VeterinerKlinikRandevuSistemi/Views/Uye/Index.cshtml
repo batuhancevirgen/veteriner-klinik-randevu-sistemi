@@ -1,0 +1,58 @@
+﻿@model VeterinerKlinikRandevuSistemi.Models.UyePaneliViewModel
+
+<h1>Üye Paneli</h1>
+
+<div class="row g-4">
+    <section class="col-md-6">
+
+        <h2>Evcil Hayvanlarım</h2>
+        <a asp-action="Create" class="btn btn-primary mb-3">Evcil Hayvan Ekle</a>
+        @if (Model.Hayvanlar.Count == 0)
+        {
+            <p>Henüz evcil hayvan kaydı yok.</p>
+        }
+        else
+        {
+            <ul>
+                @foreach (var hayvan in Model.Hayvanlar)
+                {
+                    <li>@hayvan.HayvanAd (@hayvan.HayvanTur)
+                        <a asp-action="Edit" asp-route-id="@hayvan.Id"
+                           class="btn btn-outline-primary btn-sm">Düzenle</a>
+                        <a asp-action="Delete" asp-route-id="@hayvan.Id"
+                           class="btn btn-outline-danger btn-sm">Sil</a>
+                        <a asp-action="AsiGecmisi" asp-route-id="@hayvan.Id"
+                           class="btn btn-outline-primary btn-sm">Aşı Geçmişi</a>
+                    </li>
+
+                }
+            </ul>
+        }
+    </section>
+
+    <section class="col-md-6">
+        <h2>Yaklaşan Randevularım</h2>
+
+        @if (Model.YaklasanRandevular.Count == 0)
+        {
+            <p>Yaklaşan randevun yok.</p>
+        }
+        else
+        {
+            <ul>
+                @foreach (var randevu in Model.YaklasanRandevular)
+                {
+                    var durum = randevu.Durum ==
+                        VeterinerKlinikRandevuSistemi.Models.RandevuDurumu.Onaylandi
+                        ? "Onaylandı" : "Bekliyor";
+
+                    <li>
+                        @randevu.HayvanAdi ·
+                        @randevu.BaslangicZamani.ToString("dd.MM.yyyy HH:mm") ·
+                        @durum
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+</div>
