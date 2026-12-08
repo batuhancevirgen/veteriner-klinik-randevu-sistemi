@@ -31,6 +31,12 @@ else
                     <td>@kayit.AsiAdi</td>
                     <td>@(kayit.AsiTarih.ToString("dd.MM.yyyy"))</td>
                     <td>@(kayit.BirdahakiDozTarih?.ToString("dd.MM.yyyy") ?? "Belirlenmedi")</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@kayit.Id"
+                           class="btn btn-outline-primary btn-sm">Düzenle</a>
+                        <a asp-action="Delete" asp-route-id="@kayit.Id"
+                           class="btn btn-outline-danger btn-sm">Sil</a>
+                    </td>
                 </tr>
             }
         </tbody>

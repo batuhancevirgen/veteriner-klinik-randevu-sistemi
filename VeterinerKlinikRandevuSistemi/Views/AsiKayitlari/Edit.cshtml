@@ -1,0 +1,27 @@
+﻿@model VeterinerKlinikRandevuSistemi.Models.AsiKayit
+
+<h1>Aşı Kaydını Düzenle</h1>
+
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="AsiAdi" class="form-label">Aşı adı</label>
+        <input asp-for="AsiAdi" class="form-control" required />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="AsiTarih" class="form-label">Uygulama tarihi</label>
+        <input asp-for="AsiTarih" type="date" asp-format="{0:yyyy-MM-dd}"
+               class="form-control" required />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="BirdahakiDozTarih" class="form-label">Sonraki doz tarihi (isteğe bağlı)</label>
+        <input asp-for="BirdahakiDozTarih" type="date" asp-format="{0:yyyy-MM-dd}"
+               class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+</form>

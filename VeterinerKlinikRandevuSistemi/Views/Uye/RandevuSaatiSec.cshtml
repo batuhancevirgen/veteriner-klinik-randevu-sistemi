@@ -1,0 +1,80 @@
+﻿@model VeterinerKlinikRandevuSistemi.Models.HekimHizmet
+
+@{
+    var uygunGunler = ViewData["UygunGunler"] as SortedDictionary<DateOnly, List<TimeOnly>>;
+    var turkce = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+}
+
+<h1>Randevu Tarihi ve Saati</h1>
+
+<dl>
+    <dt>Evcil hayvan</dt>
+    <dd>@(ViewData["HayvanAdi"])</dd>
+
+    <dt>Hizmet</dt>
+    <dd>@(Model.Hizmet?.Ad)</dd>
+
+    <dt>Veteriner hekim</dt>
+    <dd>@(Model.VeterinerHekim?.HekimAdSoyad)</dd>
+</dl>
+
+@if (TempData["RandevuHatasi"] is string hata)
+{
+    <p class="alert alert-danger" role="alert">@hata</p>
+}
+
+<h2 class="h4">Uygun Günler ve Saatler</h2>
+
+@if (uygunGunler is null)
+{
+    <p class="alert alert-warning" role="alert">Uygun saatler yüklenemedi.</p>
+}
+else if (uygunGunler.Count == 0)
+{
+    <p>Önümüzdeki 14 gün içinde bu hekim ve hizmet için uygun saat bulunamadı.</p>
+}
+else
+{
+    @foreach (var (gun, saatler) in uygunGunler)
+    {
+        <details class="border rounded p-3 mb-2">
+            <summary>
+                @(gun.ToString("dd MMMM dddd", turkce)) · @saatler.Count uygun saat
+            </summary>
+
+            <form asp-action="RandevuSaatiSec"
+                  asp-route-hayvanId="@(ViewData["HayvanId"])"
+                  asp-route-hizmetId="@Model.HizmetId"
+                  asp-route-hekimId="@Model.VeterinerHekimId"
+                  method="post" class="mt-3">
+
+                <input type="hidden" name="tarih" value="@(gun.ToString("yyyy-MM-dd"))" />
+
+                <fieldset>
+                    <legend class="fs-6">Başlangıç saati</legend>
+
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        @foreach (var saat in saatler)
+                        {
+                            var saatMetni = saat.ToString("HH:mm");
+                            var secenekId = $"saat-{gun:yyyyMMdd}-{saat:HHmm}";
+
+                            <input type="radio" class="btn-check" name="saat"
+                                   id="@secenekId" value="@saatMetni" required />
+                            <label class="btn btn-outline-primary" for="@secenekId">
+                                @saatMetni
+                            </label>
+                        }
+                    </div>
+                </fieldset>
+
+                <button type="submit" class="btn btn-primary">Randevu Oluştur</button>
+            </form>
+        </details>
+    }
+}
+
+<a asp-action="RandevuAl"
+   asp-route-hayvanId="@(ViewData["HayvanId"])"
+   asp-route-hizmetId="@Model.HizmetId"
+   class="btn btn-secondary mt-3">Hekim listesine dön</a>
