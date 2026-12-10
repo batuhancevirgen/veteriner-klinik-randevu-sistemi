@@ -7,6 +7,10 @@ public class UyePaneliViewModel
 }
 
 public record UyeRandevuOzeti(
+    int Id,
+    int EvcilHayvanId,
+    int HizmetId,
+    int VeterinerHekimId,
     string HayvanAdi,
     DateTime BaslangicZamani,
     RandevuDurumu Durum);

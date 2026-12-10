@@ -1,12 +1,19 @@
-﻿@model VeterinerKlinikRandevuSistemi.Models.UyePaneliViewModel
+﻿@using VeterinerKlinikRandevuSistemi.Models
+@model UyePaneliViewModel
 
 <h1>Üye Paneli</h1>
 
+@if (TempData["UyeRandevuMesaji"] is string mesaj)
+{
+    <p class="alert alert-info" role="status">@mesaj</p>
+}
+
 <div class="row g-4">
     <section class="col-md-6">
-
         <h2>Evcil Hayvanlarım</h2>
+
         <a asp-action="Create" class="btn btn-primary mb-3">Evcil Hayvan Ekle</a>
+
         @if (Model.Hayvanlar.Count == 0)
         {
             <p>Henüz evcil hayvan kaydı yok.</p>
@@ -16,15 +23,18 @@
             <ul>
                 @foreach (var hayvan in Model.Hayvanlar)
                 {
-                    <li>@hayvan.HayvanAd (@hayvan.HayvanTur)
+                    <li class="mb-2">
+                        @hayvan.HayvanAd (@hayvan.HayvanTur)
+
                         <a asp-action="Edit" asp-route-id="@hayvan.Id"
                            class="btn btn-outline-primary btn-sm">Düzenle</a>
+
                         <a asp-action="Delete" asp-route-id="@hayvan.Id"
                            class="btn btn-outline-danger btn-sm">Sil</a>
+
                         <a asp-action="AsiGecmisi" asp-route-id="@hayvan.Id"
                            class="btn btn-outline-primary btn-sm">Aşı Geçmişi</a>
                     </li>
-
                 }
             </ul>
         }
@@ -32,7 +42,12 @@
 
     <section class="col-md-6">
         <h2>Yaklaşan Randevularım</h2>
+
         <a asp-action="RandevuAl" class="btn btn-primary mb-3">Randevu Al</a>
+
+        <a asp-action="RandevuGecmisi" class="btn btn-outline-primary mb-3">
+            Randevu Geçmişim
+        </a>
 
         @if (Model.YaklasanRandevular.Count == 0)
         {
@@ -43,14 +58,36 @@
             <ul>
                 @foreach (var randevu in Model.YaklasanRandevular)
                 {
-                    var durum = randevu.Durum ==
-                        VeterinerKlinikRandevuSistemi.Models.RandevuDurumu.Onaylandi
-                        ? "Onaylandı" : "Bekliyor";
+                    var durum = randevu.Durum == RandevuDurumu.Onaylandi
+                        ? "Onaylandı"
+                        : "Bekliyor";
 
-                    <li>
+                    <li class="mb-2">
                         @randevu.HayvanAdi ·
-                        @randevu.BaslangicZamani.ToString("dd.MM.yyyy HH:mm") ·
+                        @(randevu.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")) ·
                         @durum
+
+                        @if (randevu.Durum == RandevuDurumu.Bekliyor)
+                        {
+                            <a asp-action="RandevuSaatiSec"
+                               asp-route-randevuId="@randevu.Id"
+                               asp-route-hayvanId="@randevu.EvcilHayvanId"
+                               asp-route-hizmetId="@randevu.HizmetId"
+                               asp-route-hekimId="@randevu.VeterinerHekimId"
+                               class="btn btn-outline-primary btn-sm">
+                                Saat Değiştir
+                            </a>
+
+                            <form asp-action="RandevuIptalEt"
+                                  asp-route-id="@randevu.Id"
+                                  method="post"
+                                  class="d-inline"
+                                  onsubmit="return confirm('Bu randevuyu iptal etmek istiyor musun?');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                    İptal Et
+                                </button>
+                            </form>
+                        }
                     </li>
                 }
             </ul>

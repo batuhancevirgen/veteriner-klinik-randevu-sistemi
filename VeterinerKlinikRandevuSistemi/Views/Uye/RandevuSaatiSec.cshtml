@@ -46,6 +46,7 @@ else
                   asp-route-hayvanId="@(ViewData["HayvanId"])"
                   asp-route-hizmetId="@Model.HizmetId"
                   asp-route-hekimId="@Model.VeterinerHekimId"
+                  asp-route-randevuId="@(ViewData["RandevuId"])"
                   method="post" class="mt-3">
 
                 <input type="hidden" name="tarih" value="@(gun.ToString("yyyy-MM-dd"))" />
@@ -68,7 +69,9 @@ else
                     </div>
                 </fieldset>
 
-                <button type="submit" class="btn btn-primary">Randevu Oluştur</button>
+                <button type="submit" class="btn btn-primary">
+                    @(ViewData["RandevuId"] is int ? "Yeni Saati Kaydet" : "Randevu Oluştur")
+                </button>
             </form>
         </details>
     }

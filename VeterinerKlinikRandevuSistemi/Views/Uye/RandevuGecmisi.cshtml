@@ -1,0 +1,44 @@
+﻿@using VeterinerKlinikRandevuSistemi.Models
+@model IEnumerable<UyeRandevuGecmisiSatiri>
+
+<h1>Randevu Geçmişim</h1>
+
+@if (!Model.Any())
+{
+    <p>Henüz tamamlanan veya reddedilen randevun yok.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th scope="col">Evcil hayvan</th>
+                <th scope="col">Tarih ve saat</th>
+                <th scope="col">Durum</th>
+                <th scope="col">Muayene notu</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var randevu in Model)
+            {
+                var tamamlandi = randevu.Durum == RandevuDurumu.Tamamlandi;
+                var durumMetni = randevu.Durum switch
+                {
+                    RandevuDurumu.Tamamlandi => "Tamamlandı",
+                    RandevuDurumu.Reddedildi => "Reddedildi",
+                    RandevuDurumu.IptalEdildi => "İptal Edildi",
+                    _ => randevu.Durum.ToString()
+                };
+
+                <tr>
+                    <td>@randevu.HayvanAdi</td>
+                    <td>@(randevu.BaslangicZamani.ToString("dd.MM.yyyy HH:mm"))</td>
+                    <td>@durumMetni</td>
+                    <td>@(tamamlandi ? randevu.MuayeneNotu ?? "—" : "—")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a asp-action="Index" class="btn btn-secondary">Üye paneline dön</a>

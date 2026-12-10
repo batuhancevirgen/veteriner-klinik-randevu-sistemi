@@ -34,7 +34,9 @@ public class UyeController(ApplicationDbContext context) : Controller
                     || randevu.Durum == RandevuDurumu.Onaylandi)
             orderby randevu.BaslangicZamani
             select new UyeRandevuOzeti(
-                hayvan.HayvanAd, randevu.BaslangicZamani, randevu.Durum);
+                randevu.Id, randevu.EvcilHayvanId, randevu.HizmetId,
+                randevu.VeterinerHekimId, hayvan.HayvanAd,
+                randevu.BaslangicZamani, randevu.Durum);
 
         var model = new UyePaneliViewModel
         {
@@ -286,7 +288,7 @@ public class UyeController(ApplicationDbContext context) : Controller
     }
     [HttpGet]
     public async Task<IActionResult> RandevuSaatiSec(
-    int hayvanId, int hizmetId, int hekimId)
+     int hayvanId, int hizmetId, int hekimId, int? randevuId = null)
     {
         var uyeId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -304,6 +306,18 @@ public class UyeController(ApplicationDbContext context) : Controller
             return NotFound();
         }
 
+        Randevu? mevcutRandevu = null;
+
+        if (randevuId is int id)
+        {
+            mevcutRandevu = await BekleyenRandevuyuBul(id, hayvanId, hizmetId, hekimId);
+
+            if (mevcutRandevu is null)
+            {
+                return NotFound();
+            }
+        }
+
         var eslesme = await context.HekimHizmetler
             .AsNoTracking()
             .Include(x => x.VeterinerHekim)
@@ -318,11 +332,12 @@ public class UyeController(ApplicationDbContext context) : Controller
 
         ViewData["HayvanId"] = hayvan.Id;
         ViewData["HayvanAdi"] = hayvan.HayvanAd;
+        ViewData["RandevuId"] = mevcutRandevu?.Id;
 
         var simdi = DateTime.Now;
         var ilkGun = simdi.Date;
         var sonGun = ilkGun.AddDays(14);
-        var hizmetSuresi = eslesme.Hizmet.MuayeneSure;
+        var hizmetSuresi = mevcutRandevu?.SureDk ?? eslesme.Hizmet.MuayeneSure;
 
         var klinikSaatleri = await context.KlinikCalismaSaatler
             .AsNoTracking()
@@ -338,6 +353,8 @@ public class UyeController(ApplicationDbContext context) : Controller
             .Where(randevu =>
                 randevu.VeterinerHekimId == hekimId &&
                 randevu.Durum != RandevuDurumu.Reddedildi &&
+                randevu.Durum != RandevuDurumu.IptalEdildi &&
+                (!randevuId.HasValue || randevu.Id != randevuId) &&
                 randevu.BaslangicZamani >= ilkGun &&
                 randevu.BaslangicZamani < sonGun)
             .ToListAsync();
@@ -394,10 +411,12 @@ public class UyeController(ApplicationDbContext context) : Controller
 
         return View(eslesme);
     }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> RandevuSaatiSec(
-    int hayvanId, int hizmetId, int hekimId, DateOnly? tarih, TimeOnly? saat)
+        int hayvanId, int hizmetId, int hekimId,
+        DateOnly? tarih, TimeOnly? saat, int? randevuId = null)
     {
         var uyeId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -409,8 +428,9 @@ public class UyeController(ApplicationDbContext context) : Controller
         IActionResult SaatSecimineDon(string mesaj)
         {
             TempData["RandevuHatasi"] = mesaj;
+
             return RedirectToAction(nameof(RandevuSaatiSec),
-                new { hayvanId, hizmetId, hekimId });
+                new { hayvanId, hizmetId, hekimId, randevuId });
         }
 
         if (!ModelState.IsValid || tarih is not DateOnly secilenTarih ||
@@ -437,6 +457,18 @@ public class UyeController(ApplicationDbContext context) : Controller
             return NotFound();
         }
 
+        Randevu? mevcutRandevu = null;
+
+        if (randevuId is int id)
+        {
+            mevcutRandevu = await BekleyenRandevuyuBul(id, hayvanId, hizmetId, hekimId);
+
+            if (mevcutRandevu is null)
+            {
+                return NotFound();
+            }
+        }
+
         var eslesme = await context.HekimHizmetler
             .AsNoTracking()
             .Include(x => x.Hizmet)
@@ -448,12 +480,14 @@ public class UyeController(ApplicationDbContext context) : Controller
             return NotFound();
         }
 
-        if (hizmet.MuayeneSure <= 0 || hizmet.MuayeneSure >= 24 * 60)
+        var hizmetSuresi = mevcutRandevu?.SureDk ?? hizmet.MuayeneSure;
+
+        if (hizmetSuresi <= 0 || hizmetSuresi >= 24 * 60)
         {
-            return SaatSecimineDon("Bu hizmet için geçerli bir süre tanımlanmamış.");
+            return SaatSecimineDon("Bu randevu için geçerli bir süre bulunamadı.");
         }
 
-        var bitis = baslangic.AddMinutes(hizmet.MuayeneSure);
+        var bitis = baslangic.AddMinutes(hizmetSuresi);
 
         if (bitis.Date != baslangic.Date)
         {
@@ -483,6 +517,8 @@ public class UyeController(ApplicationDbContext context) : Controller
         var cakisiyor = await context.Randevular.AnyAsync(randevu =>
             randevu.VeterinerHekimId == hekimId &&
             randevu.Durum != RandevuDurumu.Reddedildi &&
+            randevu.Durum != RandevuDurumu.IptalEdildi &&
+            (!randevuId.HasValue || randevu.Id != randevuId) &&
             randevu.BaslangicZamani < bitis &&
             baslangic < randevu.BaslangicZamani.AddMinutes(randevu.SureDk));
 
@@ -491,20 +527,100 @@ public class UyeController(ApplicationDbContext context) : Controller
             return SaatSecimineDon("Hekimin bu saat aralığında başka bir randevusu var.");
         }
 
-        context.Randevular.Add(new Randevu
+        if (mevcutRandevu is null)
         {
-            EvcilHayvanId = hayvanId,
-            VeterinerHekimId = hekimId,
-            HizmetId = hizmetId,
-            BaslangicZamani = baslangic,
-            SureDk = hizmet.MuayeneSure,
-            Ucret = hizmet.Ucret,
-            Durum = RandevuDurumu.Bekliyor
-        });
+            context.Randevular.Add(new Randevu
+            {
+                EvcilHayvanId = hayvanId,
+                VeterinerHekimId = hekimId,
+                HizmetId = hizmetId,
+                BaslangicZamani = baslangic,
+                SureDk = hizmetSuresi,
+                Ucret = hizmet.Ucret,
+                Durum = RandevuDurumu.Bekliyor
+            });
+        }
+        else
+        {
+            mevcutRandevu.BaslangicZamani = baslangic;
+        }
 
         await context.SaveChangesAsync();
         await transaction.CommitAsync();
 
         return RedirectToAction(nameof(Index));
     }
+
+    private Task<Randevu?> BekleyenRandevuyuBul(
+        int randevuId, int hayvanId, int hizmetId, int hekimId)
+    {
+        var simdi = DateTime.Now;
+
+        return context.Randevular.FirstOrDefaultAsync(randevu =>
+            randevu.Id == randevuId &&
+            randevu.EvcilHayvanId == hayvanId &&
+            randevu.HizmetId == hizmetId &&
+            randevu.VeterinerHekimId == hekimId &&
+            randevu.Durum == RandevuDurumu.Bekliyor &&
+            randevu.BaslangicZamani > simdi);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> RandevuGecmisi()
+    {
+        var uyeId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(uyeId))
+        {
+            return Forbid();
+        }
+
+        var gecmis = await (
+            from randevu in context.Randevular.AsNoTracking()
+            join hayvan in context.EvcilHayvanlar
+                on randevu.EvcilHayvanId equals hayvan.Id
+            where hayvan.SahipID == uyeId
+                && (randevu.Durum == RandevuDurumu.Tamamlandi
+                    || randevu.Durum == RandevuDurumu.Reddedildi
+                    || randevu.Durum == RandevuDurumu.IptalEdildi)
+            orderby randevu.BaslangicZamani descending
+            select new UyeRandevuGecmisiSatiri(
+                hayvan.HayvanAd,
+                randevu.BaslangicZamani,
+                randevu.Durum,
+                randevu.MuayeneNotu)
+        ).ToListAsync();
+
+        return View(gecmis);
+    }
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RandevuIptalEt(int id)
+    {
+        var uyeId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(uyeId))
+        {
+            return Forbid();
+        }
+
+        var simdi = DateTime.Now;
+
+        var etkilenenSatir = await context.Randevular
+            .Where(randevu =>
+                randevu.Id == id &&
+                randevu.Durum == RandevuDurumu.Bekliyor &&
+                randevu.BaslangicZamani > simdi &&
+                context.EvcilHayvanlar.Any(hayvan =>
+                    hayvan.Id == randevu.EvcilHayvanId && hayvan.SahipID == uyeId))
+            .ExecuteUpdateAsync(guncelle => guncelle
+                .SetProperty(randevu => randevu.Durum, RandevuDurumu.IptalEdildi));
+
+        TempData["UyeRandevuMesaji"] = etkilenenSatir == 1
+            ? "Randevun iptal edildi."
+            : "Bu randevu iptal edilemedi. Güncel durumunu kontrol et.";
+
+        return RedirectToAction(nameof(Index));
+    }
+
 }

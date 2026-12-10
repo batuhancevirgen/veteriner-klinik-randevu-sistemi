@@ -6,5 +6,6 @@
         Onaylandi,
         Reddedildi,
         Tamamlandi,
+        IptalEdildi
     }
 }
