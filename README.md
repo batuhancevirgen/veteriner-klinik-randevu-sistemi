@@ -19,4 +19,4 @@ Tarayıcı tabanlı MCP test istemcisiyle `uygun_saatler` aracı çağrıldı.
 İstekte veteriner hekim kimliği `2`, hizmet kimliği `1` ve tarih
 `2026-12-21` olarak gönderildi. Sunucu uygun randevu saatlerini döndürdü.
 
-![MCP uygun_saatler çağrısı ve dönen saatler](docs/mcp-uygun-saatler.png)
+![MCP uygun_saatler çağrısı ve dönen saatler](docs/mcp-uygun-saatler.PNG)
