@@ -37,7 +37,8 @@ else
 {
     @foreach (var (gun, saatler) in uygunGunler)
     {
-        <details class="border rounded p-3 mb-2">
+        <details class="border rounded p-3 mb-2"
+                 open="@(Context.Request.Query["tarih"].ToString() == gun.ToString("yyyy-MM-dd"))">
             <summary>
                 @(gun.ToString("dd MMMM dddd", turkce)) · @saatler.Count uygun saat
             </summary>

@@ -5,11 +5,12 @@ using Microsoft.EntityFrameworkCore;
 using VeterinerKlinikRandevuSistemi.Data;
 using VeterinerKlinikRandevuSistemi.Models;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using VeterinerKlinikRandevuSistemi.Services;
 
 namespace VeterinerKlinikRandevuSistemi.Controllers;
 
 [Authorize(Roles = "Üye")]
-public class UyeController(ApplicationDbContext context) : Controller
+public class UyeController(ApplicationDbContext context, RandevuUygunlukServisi uygunlukServisi, AsiTakvimiServisi asiTakvimiServisi, RandevuKayitServisi randevuKayitServisi) : Controller
 {
     public async Task<IActionResult> Index()
     {
@@ -218,22 +219,19 @@ public class UyeController(ApplicationDbContext context) : Controller
         var uyeId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
         if (string.IsNullOrEmpty(uyeId))
+        {
             return Forbid();
+        }
 
-        var hayvan = await context.EvcilHayvanlar
-            .FirstOrDefaultAsync(h => h.Id == id && h.SahipID == uyeId);
+        var takvim = await asiTakvimiServisi.GetirAsync(uyeId, id);
 
-        if (hayvan is null)
+        if (takvim is null)
+        {
             return NotFound();
+        }
 
-        var asiKayitlari = await context.AsiKayitlar
-            .Where(kayit => kayit.EvcilHayvanId == hayvan.Id)
-            .OrderByDescending(kayit => kayit.AsiTarih)
-            .ToListAsync();
-
-        ViewData["HayvanAdi"] = hayvan.HayvanAd;
-
-        return View(asiKayitlari);
+        ViewData["HayvanAdi"] = takvim.HayvanAdi;
+        return View(takvim.Kayitlar);
     }
 
     [HttpGet]
@@ -334,81 +332,10 @@ public class UyeController(ApplicationDbContext context) : Controller
         ViewData["HayvanAdi"] = hayvan.HayvanAd;
         ViewData["RandevuId"] = mevcutRandevu?.Id;
 
-        var simdi = DateTime.Now;
-        var ilkGun = simdi.Date;
-        var sonGun = ilkGun.AddDays(14);
         var hizmetSuresi = mevcutRandevu?.SureDk ?? eslesme.Hizmet.MuayeneSure;
 
-        var klinikSaatleri = await context.KlinikCalismaSaatler
-            .AsNoTracking()
-            .ToListAsync();
-
-        var hekimSaatleri = await context.HekimMusaitlikler
-            .AsNoTracking()
-            .Where(kayit => kayit.VeterinerHekimId == hekimId)
-            .ToListAsync();
-
-        var mevcutRandevular = await context.Randevular
-            .AsNoTracking()
-            .Where(randevu =>
-                randevu.VeterinerHekimId == hekimId &&
-                randevu.Durum != RandevuDurumu.Reddedildi &&
-                randevu.Durum != RandevuDurumu.IptalEdildi &&
-                (!randevuId.HasValue || randevu.Id != randevuId) &&
-                randevu.BaslangicZamani >= ilkGun &&
-                randevu.BaslangicZamani < sonGun)
-            .ToListAsync();
-
-        var uygunGunler = new SortedDictionary<DateOnly, List<TimeOnly>>();
-
-        if (hizmetSuresi > 0 && hizmetSuresi < 24 * 60)
-        {
-            for (var gun = ilkGun; gun < sonGun; gun = gun.AddDays(1))
-            {
-                var uygunSaatler = new List<TimeOnly>();
-
-                for (var dakika = 0; dakika < 24 * 60; dakika += 15)
-                {
-                    var baslangic = gun.AddMinutes(dakika);
-                    var bitis = baslangic.AddMinutes(hizmetSuresi);
-
-                    if (baslangic <= simdi || bitis.Date != gun)
-                    {
-                        continue;
-                    }
-
-                    var baslangicSaati = TimeOnly.FromDateTime(baslangic);
-                    var bitisSaati = TimeOnly.FromDateTime(bitis);
-
-                    var klinikAcik = klinikSaatleri.Any(kayit =>
-                        kayit.Gun == gun.DayOfWeek &&
-                        kayit.AcilisSaat <= baslangicSaati &&
-                        bitisSaati <= kayit.KapanisSaat);
-
-                    var hekimMusait = hekimSaatleri.Any(kayit =>
-                        kayit.Gun == gun.DayOfWeek &&
-                        kayit.BaslangicSaat <= baslangicSaati &&
-                        bitisSaati <= kayit.BitisSaat);
-
-                    var cakisiyor = mevcutRandevular.Any(randevu =>
-                        randevu.BaslangicZamani < bitis &&
-                        baslangic < randevu.BaslangicZamani.AddMinutes(randevu.SureDk));
-
-                    if (klinikAcik && hekimMusait && !cakisiyor)
-                    {
-                        uygunSaatler.Add(baslangicSaati);
-                    }
-                }
-
-                if (uygunSaatler.Count > 0)
-                {
-                    uygunGunler.Add(DateOnly.FromDateTime(gun), uygunSaatler);
-                }
-            }
-        }
-
-        ViewData["UygunGunler"] = uygunGunler;
-
+        ViewData["UygunGunler"] = await uygunlukServisi.UygunGunleriGetirAsync(
+            hekimId, hizmetSuresi, randevuId);
         return View(eslesme);
     }
 
@@ -439,114 +366,19 @@ public class UyeController(ApplicationDbContext context) : Controller
             return SaatSecimineDon("Geçerli bir tarih ve saat seç.");
         }
 
-        var baslangic = secilenTarih.ToDateTime(secilenSaat);
+        var sonuc = await randevuKayitServisi.KaydetAsync(
+            uyeId, hayvanId, hizmetId, hekimId,
+            secilenTarih, secilenSaat, randevuId);
 
-        if (baslangic <= DateTime.Now)
-        {
-            return SaatSecimineDon("Randevu başlangıcı gelecekte olmalı.");
-        }
-
-        await using var transaction = await context.Database
-            .BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
-
-        var hayvanUyenin = await context.EvcilHayvanlar
-            .AnyAsync(h => h.Id == hayvanId && h.SahipID == uyeId);
-
-        if (!hayvanUyenin)
+        if (sonuc.Bulunamadi)
         {
             return NotFound();
         }
 
-        Randevu? mevcutRandevu = null;
-
-        if (randevuId is int id)
+        if (sonuc.Hata is string hata)
         {
-            mevcutRandevu = await BekleyenRandevuyuBul(id, hayvanId, hizmetId, hekimId);
-
-            if (mevcutRandevu is null)
-            {
-                return NotFound();
-            }
+            return SaatSecimineDon(hata);
         }
-
-        var eslesme = await context.HekimHizmetler
-            .AsNoTracking()
-            .Include(x => x.Hizmet)
-            .FirstOrDefaultAsync(x =>
-                x.VeterinerHekimId == hekimId && x.HizmetId == hizmetId);
-
-        if (eslesme?.Hizmet is not Hizmetler hizmet)
-        {
-            return NotFound();
-        }
-
-        var hizmetSuresi = mevcutRandevu?.SureDk ?? hizmet.MuayeneSure;
-
-        if (hizmetSuresi <= 0 || hizmetSuresi >= 24 * 60)
-        {
-            return SaatSecimineDon("Bu randevu için geçerli bir süre bulunamadı.");
-        }
-
-        var bitis = baslangic.AddMinutes(hizmetSuresi);
-
-        if (bitis.Date != baslangic.Date)
-        {
-            return SaatSecimineDon("Randevu başlangıcı ve bitişi aynı gün olmalı.");
-        }
-
-        var gun = baslangic.DayOfWeek;
-        var bitisSaati = TimeOnly.FromDateTime(bitis);
-
-        var klinikAcik = await context.KlinikCalismaSaatler.AnyAsync(kayit =>
-            kayit.Gun == gun &&
-            kayit.AcilisSaat <= secilenSaat &&
-            bitisSaati <= kayit.KapanisSaat);
-
-        var hekimMusait = await context.HekimMusaitlikler.AnyAsync(kayit =>
-            kayit.VeterinerHekimId == hekimId &&
-            kayit.Gun == gun &&
-            kayit.BaslangicSaat <= secilenSaat &&
-            bitisSaati <= kayit.BitisSaat);
-
-        if (!klinikAcik || !hekimMusait)
-        {
-            return SaatSecimineDon(
-                "Randevunun tamamı klinik çalışma saatlerine ve hekim müsaitliğine sığmalı.");
-        }
-
-        var cakisiyor = await context.Randevular.AnyAsync(randevu =>
-            randevu.VeterinerHekimId == hekimId &&
-            randevu.Durum != RandevuDurumu.Reddedildi &&
-            randevu.Durum != RandevuDurumu.IptalEdildi &&
-            (!randevuId.HasValue || randevu.Id != randevuId) &&
-            randevu.BaslangicZamani < bitis &&
-            baslangic < randevu.BaslangicZamani.AddMinutes(randevu.SureDk));
-
-        if (cakisiyor)
-        {
-            return SaatSecimineDon("Hekimin bu saat aralığında başka bir randevusu var.");
-        }
-
-        if (mevcutRandevu is null)
-        {
-            context.Randevular.Add(new Randevu
-            {
-                EvcilHayvanId = hayvanId,
-                VeterinerHekimId = hekimId,
-                HizmetId = hizmetId,
-                BaslangicZamani = baslangic,
-                SureDk = hizmetSuresi,
-                Ucret = hizmet.Ucret,
-                Durum = RandevuDurumu.Bekliyor
-            });
-        }
-        else
-        {
-            mevcutRandevu.BaslangicZamani = baslangic;
-        }
-
-        await context.SaveChangesAsync();
-        await transaction.CommitAsync();
 
         return RedirectToAction(nameof(Index));
     }

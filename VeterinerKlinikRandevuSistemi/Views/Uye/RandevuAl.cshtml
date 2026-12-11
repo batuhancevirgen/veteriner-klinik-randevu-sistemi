@@ -1,8 +1,15 @@
-﻿@model IEnumerable<VeterinerKlinikRandevuSistemi.Models.VeterinerHekim>
+﻿@{
+    ViewData["Title"] = "Randevu Al";
+    var bugun = DateTime.Today;
+}
 
 <h1>Randevu Al</h1>
 
-<form asp-action="RandevuAl" method="get" class="mb-3">
+<form id="randevuAramaFormu"
+      data-api-url="@Url.Action("UygunSaatler", "RandevuApi")"
+      data-saat-sec-url="@Url.Action("RandevuSaatiSec", "Uye")"
+      class="mb-4">
+
     <div class="mb-3">
         <label for="hayvanId" class="form-label">Evcil hayvan</label>
         <select id="hayvanId" name="hayvanId" class="form-select"
@@ -19,35 +26,94 @@
         </select>
     </div>
 
-    <button type="submit" class="btn btn-primary">Hekimleri Göster</button>
+    <div class="mb-3">
+        <label for="tarih" class="form-label">Randevu tarihi</label>
+        <input id="tarih" name="tarih" type="date" class="form-control"
+               min="@(bugun.ToString("yyyy-MM-dd"))"
+               max="@(bugun.AddDays(13).ToString("yyyy-MM-dd"))" required />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Uygun Hekimleri Göster</button>
     <a asp-action="Index" class="btn btn-secondary">Üye paneline dön</a>
 </form>
 
-@if (ViewBag.HekimlerSorgulandi == true)
-{
-    <h2>Bu Hizmeti Veren Hekimler</h2>
+<p id="randevuAramaMesaji" role="status"></p>
+<div id="randevuAramaSonuclari" class="list-group"></div>
 
-    @if (!Model.Any())
-    {
-        <p>Bu hizmete atanmış hekim bulunamadı.</p>
-    }
-    else
-    {
-        <ul class="list-group">
-            @foreach (var hekim in Model)
-            {
-                <li class="list-group-item">@hekim.HekimAdSoyad</li>
-                <li class="list-group-item">
-                    @hekim.HekimAdSoyad
-                    <a asp-action="RandevuSaatiSec"
-                       asp-route-hayvanId="@(Context.Request.Query["hayvanId"].ToString())"
-                       asp-route-hizmetId="@(Context.Request.Query["hizmetId"].ToString())"
-                       asp-route-hekimId="@hekim.Id"
-                       class="btn btn-outline-primary btn-sm ms-2">
-                        Tarih ve Saat Seç
-                    </a>
-                </li>
+@section Scripts {
+    <script>
+        const form = document.getElementById("randevuAramaFormu");
+        const mesaj = document.getElementById("randevuAramaMesaji");
+        const sonuclar = document.getElementById("randevuAramaSonuclari");
+        const araDugmesi = form.querySelector('button[type="submit"]');
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const secimler = new FormData(form);
+            const hayvanId = secimler.get("hayvanId");
+            const hizmetId = secimler.get("hizmetId");
+            const tarih = secimler.get("tarih");
+
+            const apiUrl = new URL(form.dataset.apiUrl, window.location.origin);
+            apiUrl.search = new URLSearchParams({ hizmetId, tarih }).toString();
+
+            sonuclar.replaceChildren();
+            mesaj.textContent = "Uygun saatler aranıyor…";
+            araDugmesi.disabled = true;
+
+            try {
+                const yanit = await fetch(apiUrl, {
+                    headers: { Accept: "application/json" }
+                });
+
+                if (!yanit.ok) {
+                    const hata = await yanit.json().catch(() => null);
+                    mesaj.textContent = hata?.mesaj ?? `Sorgu başarısız (${yanit.status}).`;
+                    return;
+                }
+
+                const hekimler = await yanit.json();
+
+                if (hekimler.length === 0) {
+                    mesaj.textContent = "Seçilen tarihte bu hizmet için uygun saat yok.";
+                    return;
+                }
+
+                mesaj.textContent = `${tarih} için ${hekimler.length} uygun hekim bulundu.`;
+
+                for (const hekim of hekimler) {
+                    const satir = document.createElement("div");
+                    satir.className = "list-group-item";
+
+                    const ad = document.createElement("h2");
+                    ad.className = "h5";
+                    ad.textContent = hekim.hekimAdi;
+
+                    const saatler = document.createElement("p");
+                    saatler.textContent = hekim.saatler.join(" · ");
+
+                    const saatSecUrl = new URL(form.dataset.saatSecUrl, window.location.origin);
+                    saatSecUrl.search = new URLSearchParams({
+                        hayvanId,
+                        hizmetId,
+                        hekimId: hekim.hekimId,
+                        tarih
+                    }).toString();
+
+                    const baglanti = document.createElement("a");
+                    baglanti.href = saatSecUrl.toString();
+                    baglanti.className = "btn btn-outline-primary btn-sm";
+                    baglanti.textContent = "Saat Seç";
+
+                    satir.append(ad, saatler, baglanti);
+                    sonuclar.append(satir);
+                }
+            } catch {
+                mesaj.textContent = "Uygun saatler yüklenemedi. Tekrar dene.";
+            } finally {
+                araDugmesi.disabled = false;
             }
-        </ul>
-    }
+        });
+    </script>
 }

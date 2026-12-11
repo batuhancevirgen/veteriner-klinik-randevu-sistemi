@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinikRandevuSistemi.Data;
+using VeterinerKlinikRandevuSistemi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +15,14 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.Requ
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<RandevuUygunlukServisi>();
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithToolsFromAssembly();
+
+builder.Services.AddScoped<AsiTakvimiServisi>();
+builder.Services.AddScoped<RandevuKayitServisi>();
+builder.Services.AddHttpContextAccessor();
 
 var app = builder.Build();
 
@@ -119,4 +128,7 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
+app.MapControllers();
+app.MapMcp("/mcp")
+    .RequireAuthorization(policy => policy.RequireRole("Üye", "Admin", "Veteriner"));
 app.Run();
