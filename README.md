@@ -11,3 +11,12 @@ Bu uygulama, bir veteriner kliniğinde randevuları ve evcil hayvanların aşı 
 Hayvan sahipleri, sisteme giriş yaptıklarında evcil hayvanlarını ve yaklaşan randevularını aynı ekranda görebilecek, aşı geçmişlerini inceleyebilecek ve uygun bir veteriner hekimden randevu alabilecektir.
 Yeni randevular ve saati değiştirilen bekleyen randevular, ilgili veteriner hekimin veya yöneticinin onayına sunulacaktır.
 Hayvan sahipleri, yapay zekâ asistanı üzerinden evcil hayvanlarının bir sonraki aşı tarihini de sorgulayabilecektir.
+
+
+## MCP Araç Çağrısı Örneği
+
+Tarayıcı tabanlı MCP test istemcisiyle `uygun_saatler` aracı çağrıldı.
+İstekte veteriner hekim kimliği `2`, hizmet kimliği `1` ve tarih
+`2026-12-21` olarak gönderildi. Sunucu uygun randevu saatlerini döndürdü.
+
+![MCP uygun_saatler çağrısı ve dönen saatler](docs/mcp-uygun-saatler.png)
