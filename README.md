@@ -13,6 +13,16 @@ Yeni randevular ve saati değiştirilen bekleyen randevular, ilgili veteriner he
 Hayvan sahipleri, yapay zekâ asistanı üzerinden evcil hayvanlarının bir sonraki aşı tarihini de sorgulayabilecektir.
 
 
+## Veritabanı ER Diyagramı
+
+![Klinik tabloları ve aralarındaki ilişkiler](docs/veritabani-er.svg)
+
+Diyagram klinik tablolarını ve bunların `AspNetUsers` ile ilişkisini gösterir. Her çizginin çatal ucu çok olan tarafı (sıfır veya daha fazla kaydı) gösterir. `HekimHizmetler` ve `HekimlikUzmanlikAlanlari` çoktan çoğa ilişkileri iki sütunlu birincil anahtarla kurar.
+
+Düz çizgiler migration’da tanımlı yabancı anahtarlardır. Kesikli çizgiler, uygulamanın `Randevular` tablosundaki kimlikler üzerinden kurduğu mantıksal ilişkilerdir; mevcut migration’da bu üç alan için yabancı anahtar kısıtı tanımlı değildir. `KlinikCalismaSaatler` ayrı bir tablodur.
+
+[Diyagram kaynağı](docs/veritabani-er.dot) · Yeniden üretmek için: `dot -Tsvg docs/veritabani-er.dot -o docs/veritabani-er.svg`.
+
 ## MCP Araç Çağrısı Örneği
 
 Tarayıcı tabanlı MCP test istemcisiyle `uygun_saatler` aracı çağrıldı.

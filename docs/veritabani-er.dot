@@ -1,0 +1,30 @@
+digraph VeterinerKlinigi {
+  graph [rankdir=TB, bgcolor="white", pad="0.22", nodesep="0.22", ranksep="0.55", labelloc="t", label="Veteriner Kliniği · Veritabanı İlişkileri", fontname="DejaVu Sans", fontsize=18, charset="UTF-8"];
+  node [shape=record, style="filled,rounded", color="#336380", fillcolor="#F1F7FB", fontcolor="#15354B", fontname="DejaVu Sans", fontsize=10, margin="0.12,0.08"];
+  edge [fontname="DejaVu Sans", fontsize=8, fontcolor="#294C61", color="#416A81", arrowsize=0.65, dir=both, arrowtail=tee, arrowhead=crow];
+
+  AspNetUsers          [label="{AspNetUsers|PK Id}"];
+  EvcilHayvanlar       [label="{EvcilHayvanlar|PK Id\lFK SahipID\lHayvanAd, HayvanTur\l}"];
+  AsiKayitlar          [label="{AsiKayitlar|PK Id\lFK EvcilHayvanId\lAsiAdi, AsiTarih\lBirdahakiDozTarih (opsiyonel)\l}"];
+  VeterinerHekimler    [label="{VeterinerHekimler|PK Id\lFK KullaniciId\lHekimAdSoyad\l}"];
+  HekimMusaitlikler    [label="{HekimMusaitlikler|PK Id\lFK VeterinerHekimId\lGun, BaslangicSaat, BitisSaat\l}"];
+  Hizmetler            [label="{Hizmetler|PK Id\lAd, MuayeneSure, Ucret\l}"];
+  HekimHizmetler       [label="{HekimHizmetler|PK/FK VeterinerHekimId\lPK/FK HizmetId\l}"];
+  Uzmanliklar          [label="{Uzmanliklar|PK Id\lAd\l}"];
+  HekimlikUzmanlikAlanlari [label="{HekimlikUzmanlikAlanlari|PK/FK VeterinerHekimId\lPK/FK UzmanlikId\l}"];
+  KlinikCalismaSaatler [label="{KlinikCalismaSaatler|PK Id\lGun, AcilisSaat, KapanisSaat\l}"];
+  Randevular           [label="{Randevular|PK Id\lEvcilHayvanId, VeterinerHekimId, HizmetId\lBaslangicZamani, SureDk, Ucret\lDurum, MuayeneNotu (opsiyonel)\l}", fillcolor="#FFF4DC", color="#B08032"];
+
+  AspNetUsers -> EvcilHayvanlar [label="SahipID"];
+  AspNetUsers -> VeterinerHekimler [label="KullaniciId"];
+  EvcilHayvanlar -> AsiKayitlar;
+  VeterinerHekimler -> HekimMusaitlikler;
+  VeterinerHekimler -> HekimHizmetler;
+  Hizmetler -> HekimHizmetler;
+  VeterinerHekimler -> HekimlikUzmanlikAlanlari;
+  Uzmanliklar -> HekimlikUzmanlikAlanlari;
+  EvcilHayvanlar -> Randevular [style=dashed];
+  VeterinerHekimler -> Randevular [style=dashed];
+  Hizmetler -> Randevular [style=dashed];
+  {rank=same; AspNetUsers; KlinikCalismaSaatler;}
+}
