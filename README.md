@@ -23,6 +23,32 @@ Düz çizgiler migration’da tanımlı yabancı anahtarlardır. Kesikli çizgil
 
 [Diyagram kaynağı](docs/veritabani-er.dot) · Yeniden üretmek için: `dot -Tsvg docs/veritabani-er.dot -o docs/veritabani-er.svg`.
 
+## REST API
+
+`GET /api/randevular/uygun-saatler` ucu, seçilen hizmet ve tarih için uygun veteriner hekimleri ve boş randevu başlangıç saatlerini döndürür. İstek, oturum açmış bir kullanıcı tarafından gönderilir.
+
+### Örnek istek
+
+```http
+GET /api/randevular/uygun-saatler?hizmetId=1&tarih=2026-12-21
+```
+
+### Örnek yanıt
+
+Örnekte saat listesi kısaltılmıştır.
+
+```json
+[
+  {
+    "hekimId": 2,
+    "hekimAdi": "Batu",
+    "saatler": ["09:00", "09:15", "09:30", "10:30"]
+  }
+]
+```
+
+Geçerli bir sorguda boş saat yoksa `200 OK` ile `[]` döner. Geçersiz tarih veya hizmet kimliği için `400 Bad Request`, veritabanında bulunmayan pozitif hizmet kimliği için `404 Not Found` döner.
+
 ## MCP Araç Çağrısı Örneği
 
 Tarayıcı tabanlı MCP test istemcisiyle `uygun_saatler` aracı çağrıldı.
