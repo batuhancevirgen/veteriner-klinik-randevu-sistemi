@@ -1,4 +1,4 @@
-﻿@model VeterinerKlinikRandevuSistemi.Models.VeterinerHekim
+@model VeterinerKlinikRandevuSistemi.Models.VeterinerHekim
 
 <h1>Hekime Uzmanlık Ata</h1>
 <p>@Model.HekimAdSoyad</p>
@@ -21,3 +21,24 @@
     <button type="submit" class="btn btn-primary">Ata</button>
     <a asp-action="Index" class="btn btn-secondary">Listeye dön</a>
 </form>
+
+<h2 class="h5 mt-4">Atanan uzmanlıklar</h2>
+@{
+    var atamalar = (Microsoft.AspNetCore.Mvc.Rendering.SelectList)ViewBag.Atamalar;
+}
+@if (!atamalar.Any())
+{
+    <p>Henüz atama yapılmadı.</p>
+}
+<ul class="list-group">
+    @foreach (var atama in atamalar)
+    {
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+            @atama.Text
+            <form asp-action="UzmanlikKaldir" asp-route-id="@Model.Id" asp-route-uzmanlikId="@atama.Value"
+                  method="post" onsubmit="return confirm('Bu atama hekimden kaldırılsın mı?')">
+                <button class="btn btn-sm btn-outline-danger" aria-label="@atama.Text atamasını kaldır">Kaldır</button>
+            </form>
+        </li>
+    }
+</ul>

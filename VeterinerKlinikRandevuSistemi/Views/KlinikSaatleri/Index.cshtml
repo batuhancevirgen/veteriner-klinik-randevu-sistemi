@@ -1,4 +1,4 @@
-﻿@model IEnumerable<VeterinerKlinikRandevuSistemi.Models.KlinikCalismaSaat>
+@model IEnumerable<VeterinerKlinikRandevuSistemi.Models.KlinikCalismaSaat>
 
 @{
     string[] gunAdlari =
@@ -44,9 +44,36 @@
     <ul class="list-group">
         @foreach (var kayit in Model)
         {
-            <li class="list-group-item">
-                @gunAdlari[(int)kayit.Gun]
-                @(kayit.AcilisSaat.ToString("HH:mm"))–@(kayit.KapanisSaat.ToString("HH:mm"))
+            <li class="list-group-item py-3">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <strong class="me-auto">@gunAdlari[(int)kayit.Gun] · @kayit.AcilisSaat.ToString("HH:mm")–@kayit.KapanisSaat.ToString("HH:mm")</strong>
+                    <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="collapse"
+                            data-bs-target="#saat-@kayit.Id" aria-controls="saat-@kayit.Id" aria-expanded="false">Düzenle</button>
+                    <form asp-action="SaatSil" asp-route-kayitId="@kayit.Id" method="post"
+                          onsubmit="return confirm('Bu saat aralığı silinsin mi?')">
+                        <button class="btn btn-outline-danger btn-sm">Sil</button>
+                    </form>
+                </div>
+                <div class="collapse" id="saat-@kayit.Id">
+                    <form asp-action="Create" asp-route-kayitId="@kayit.Id" method="post"
+                          class="d-flex flex-wrap align-items-end gap-3 mt-3">
+                        <label>Gün
+                            <select name="gun" class="form-select" required>
+                                @foreach (var gun in Enum.GetValues<DayOfWeek>())
+                                {
+                                    <option value="@gun" selected="@(gun == kayit.Gun)">@gunAdlari[(int)gun]</option>
+                                }
+                            </select>
+                        </label>
+                        <label>Başlangıç
+                            <input type="time" name="acilisSaat" value="@kayit.AcilisSaat.ToString("HH:mm")" class="form-control" required />
+                        </label>
+                        <label>Bitiş
+                            <input type="time" name="kapanisSaat" value="@kayit.KapanisSaat.ToString("HH:mm")" class="form-control" required />
+                        </label>
+                        <button class="btn btn-primary">Kaydet</button>
+                    </form>
+                </div>
             </li>
         }
     </ul>

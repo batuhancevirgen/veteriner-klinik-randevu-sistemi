@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using VeterinerKlinikRandevuSistemi.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinikRandevuSistemi.Data;
@@ -23,7 +24,7 @@ public class KlinikSaatleriController(ApplicationDbContext context) : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(
-        DayOfWeek? gun, TimeOnly? acilisSaat, TimeOnly? kapanisSaat)
+        DayOfWeek? gun, TimeOnly? acilisSaat, TimeOnly? kapanisSaat, int? kayitId = null)
     {
         if (!ModelState.IsValid ||
             gun is not DayOfWeek secilenGun || !Enum.IsDefined(secilenGun) ||
@@ -36,8 +37,10 @@ public class KlinikSaatleriController(ApplicationDbContext context) : Controller
             return RedirectToAction(nameof(Index));
         }
 
+        await using var islem = await context.Database.BeginTransactionAsync(
+            System.Data.IsolationLevel.Serializable);
         var cakisiyor = await context.KlinikCalismaSaatler.AnyAsync(kayit =>
-            kayit.Gun == secilenGun &&
+            kayit.Id != kayitId && kayit.Gun == secilenGun &&
             acilis < kayit.KapanisSaat &&
             kapanis > kayit.AcilisSaat);
 
@@ -47,15 +50,59 @@ public class KlinikSaatleriController(ApplicationDbContext context) : Controller
             return RedirectToAction(nameof(Index));
         }
 
-        context.KlinikCalismaSaatler.Add(new KlinikCalismaSaat
+        KlinikCalismaSaat aralik;
+        if (kayitId.HasValue)
         {
-            Gun = secilenGun,
-            AcilisSaat = acilis,
-            KapanisSaat = kapanis
-        });
+            var mevcut = await context.KlinikCalismaSaatler
+                .SingleOrDefaultAsync(k => k.Id == kayitId);
+            if (mevcut is null)
+                return NotFound();
 
+            aralik = mevcut;
+            if (await SaatKontrolu.RandevuEtkilenirMiAsync(
+                context.Randevular,
+                aralik.Gun, aralik.AcilisSaat, aralik.KapanisSaat, secilenGun, acilis, kapanis))
+            {
+                TempData["KlinikSaatHatasi"] = "Bu saat aralığında aktif bir randevu var. Önce randevuyu düzenle.";
+                return RedirectToAction(nameof(Index));
+            }
+        }
+        else
+        {
+            aralik = new KlinikCalismaSaat();
+            context.KlinikCalismaSaatler.Add(aralik);
+        }
+
+        aralik.Gun = secilenGun;
+        aralik.AcilisSaat = acilis;
+        aralik.KapanisSaat = kapanis;
         await context.SaveChangesAsync();
+        await islem.CommitAsync();
+        return RedirectToAction(nameof(Index));
+    }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaatSil(int kayitId)
+    {
+        await using var islem = await context.Database.BeginTransactionAsync(
+            System.Data.IsolationLevel.Serializable);
+        var aralik = await context.KlinikCalismaSaatler
+            .SingleOrDefaultAsync(k => k.Id == kayitId);
+        if (aralik is null)
+            return NotFound();
+
+        if (await SaatKontrolu.RandevuEtkilenirMiAsync(
+            context.Randevular,
+            aralik.Gun, aralik.AcilisSaat, aralik.KapanisSaat))
+        {
+            TempData["KlinikSaatHatasi"] = "Bu saat aralığında aktif bir randevu var. Önce randevuyu düzenle.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        context.KlinikCalismaSaatler.Remove(aralik);
+        await context.SaveChangesAsync();
+        await islem.CommitAsync();
         return RedirectToAction(nameof(Index));
     }
 }

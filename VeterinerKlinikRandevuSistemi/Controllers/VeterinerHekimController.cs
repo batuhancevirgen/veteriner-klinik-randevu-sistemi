@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using VeterinerKlinikRandevuSistemi.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinikRandevuSistemi.Data;
@@ -200,6 +201,11 @@ public class VeterinerHekimlerController(ApplicationDbContext context,UserManage
             .OrderBy(hizmet => hizmet.Ad)
             .ToListAsync();
 
+        ViewBag.Atamalar = new SelectList(await context.Hizmetler
+            .Where(k => atanmisHizmetIdleri.Contains(k.Id))
+            .OrderBy(k => k.Ad)
+            .ToListAsync(), "Id", "Ad");
+
         ViewBag.HizmetSecenekleri = new SelectList(uygunHizmetler, "Id", "Ad");
 
         return View(hekim);
@@ -251,6 +257,11 @@ public class VeterinerHekimlerController(ApplicationDbContext context,UserManage
             .Where(uzmanlik => !atanmisUzmanlikIdleri.Contains(uzmanlik.Id))
             .OrderBy(uzmanlik => uzmanlik.Ad)
             .ToListAsync();
+
+        ViewBag.Atamalar = new SelectList(await context.Uzmanliklar
+            .Where(k => atanmisUzmanlikIdleri.Contains(k.Id))
+            .OrderBy(k => k.Ad)
+            .ToListAsync(), "Id", "Ad");
 
         ViewBag.UzmanlikSecenekleri = new SelectList(uzmanliklar, "Id", "Ad");
 
@@ -311,7 +322,7 @@ public class VeterinerHekimlerController(ApplicationDbContext context,UserManage
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Musaitlik(
-        int id, DayOfWeek? gun, TimeOnly? baslangicSaat, TimeOnly? bitisSaat)
+        int id, DayOfWeek? gun, TimeOnly? baslangicSaat, TimeOnly? bitisSaat, int? kayitId = null)
     {
         if (!await context.VeterinerHekimler.AnyAsync(hekim => hekim.Id == id))
         {
@@ -327,9 +338,11 @@ public class VeterinerHekimlerController(ApplicationDbContext context,UserManage
             return RedirectToAction(nameof(Musaitlik), new { id });
         }
 
+        await using var islem = await context.Database.BeginTransactionAsync(
+            System.Data.IsolationLevel.Serializable);
         var cakisiyor = await context.HekimMusaitlikler.AnyAsync(kayit =>
             kayit.VeterinerHekimId == id &&
-            kayit.Gun == secilenGun &&
+            kayit.Id != kayitId && kayit.Gun == secilenGun &&
             baslangic < kayit.BitisSaat &&
             bitis > kayit.BaslangicSaat);
 
@@ -339,16 +352,94 @@ public class VeterinerHekimlerController(ApplicationDbContext context,UserManage
             return RedirectToAction(nameof(Musaitlik), new { id });
         }
 
-        context.HekimMusaitlikler.Add(new HekimMusaitlik
+        HekimMusaitlik aralik;
+        if (kayitId.HasValue)
         {
-            VeterinerHekimId = id,
-            Gun = secilenGun,
-            BaslangicSaat = baslangic,
-            BitisSaat = bitis
-        });
+            var mevcut = await context.HekimMusaitlikler
+                .SingleOrDefaultAsync(k => k.Id == kayitId && k.VeterinerHekimId == id);
+            if (mevcut is null)
+                return NotFound();
 
+            aralik = mevcut;
+            if (await SaatKontrolu.RandevuEtkilenirMiAsync(
+                context.Randevular.Where(r => r.VeterinerHekimId == id),
+                aralik.Gun, aralik.BaslangicSaat, aralik.BitisSaat, secilenGun, baslangic, bitis))
+            {
+                TempData["MusaitlikHatasi"] = "Bu saat aralığında aktif bir randevu var. Önce randevuyu düzenle.";
+                return RedirectToAction(nameof(Musaitlik), new { id });
+            }
+        }
+        else
+        {
+            aralik = new HekimMusaitlik { VeterinerHekimId = id };
+            context.HekimMusaitlikler.Add(aralik);
+        }
+
+        aralik.Gun = secilenGun;
+        aralik.BaslangicSaat = baslangic;
+        aralik.BitisSaat = bitis;
         await context.SaveChangesAsync();
-
+        await islem.CommitAsync();
         return RedirectToAction(nameof(Musaitlik), new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaatSil(int id, int kayitId)
+    {
+        await using var islem = await context.Database.BeginTransactionAsync(
+            System.Data.IsolationLevel.Serializable);
+        var aralik = await context.HekimMusaitlikler
+            .SingleOrDefaultAsync(k => k.Id == kayitId && k.VeterinerHekimId == id);
+        if (aralik is null)
+            return NotFound();
+
+        if (await SaatKontrolu.RandevuEtkilenirMiAsync(
+            context.Randevular.Where(r => r.VeterinerHekimId == id),
+            aralik.Gun, aralik.BaslangicSaat, aralik.BitisSaat))
+        {
+            TempData["MusaitlikHatasi"] = "Bu saat aralığında aktif bir randevu var. Önce randevuyu düzenle.";
+            return RedirectToAction(nameof(Musaitlik), new { id });
+        }
+
+        context.HekimMusaitlikler.Remove(aralik);
+        await context.SaveChangesAsync();
+        await islem.CommitAsync();
+        return RedirectToAction(nameof(Musaitlik), new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> HizmetKaldir(int id, int hizmetId)
+    {
+        await using var islem = await context.Database.BeginTransactionAsync(
+            System.Data.IsolationLevel.Serializable);
+        var simdi = DateTime.Now;
+        if (await context.Randevular.AnyAsync(r =>
+            r.VeterinerHekimId == id && r.HizmetId == hizmetId &&
+            (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi) &&
+            r.BaslangicZamani.AddMinutes(r.SureDk) > simdi))
+        {
+            TempData["AtamaHatasi"] = "Bu hizmete ait aktif randevu bulunduğu için atama kaldırılamadı.";
+            return RedirectToAction(nameof(HizmetAta), new { id });
+        }
+
+        var adet = await context.HekimHizmetler
+            .Where(k => k.VeterinerHekimId == id && k.HizmetId == hizmetId)
+            .ExecuteDeleteAsync();
+        await islem.CommitAsync();
+        TempData["HizmetAtamaMesaji"] = adet == 0 ? "Atama zaten kaldırılmış." : "Hizmet ataması kaldırıldı.";
+        return RedirectToAction(nameof(HizmetAta), new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UzmanlikKaldir(int id, int uzmanlikId)
+    {
+        var adet = await context.HekimlikUzmanlikAlanlari
+            .Where(k => k.VeterinerHekimId == id && k.UzmanlikId == uzmanlikId)
+            .ExecuteDeleteAsync();
+        TempData["UzmanlikAtamaMesaji"] = adet == 0 ? "Atama zaten kaldırılmış." : "Uzmanlık ataması kaldırıldı.";
+        return RedirectToAction(nameof(UzmanlikAta), new { id });
     }
 }
