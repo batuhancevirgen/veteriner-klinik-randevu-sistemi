@@ -1,8 +1,141 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model VeterinerKlinikRandevuSistemi.Controllers.KlinikAnaSayfaModel
+
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var turkce = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+    var gunAdlari = turkce.DateTimeFormat.DayNames;
+    var randevuAdresi = Url.Action("RandevuAl", "Uye", new { area = "" });
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="klinik-vitrin">
+    <section class="klinik-karsilama">
+        <div>
+            <h1>Evcil hayvanın için<br />veteriner hizmetleri</h1>
+            <p>Hizmetleri ve ücretleri incele, veteriner hekimleri tanı ve ziyaretini planla.</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="#hizmetler" class="btn btn-light">Hizmetleri keşfet</a>
+                @if (User.IsInRole("Üye"))
+                {
+                    <a href="@randevuAdresi" class="btn btn-outline-light">Randevu al</a>
+                }
+                else if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a asp-area="Identity" asp-page="/Account/Login"
+                       asp-route-returnUrl="@randevuAdresi"
+                       class="btn btn-outline-light">Randevu al</a>
+                }
+            </div>
+        </div>
+
+        <nav class="klinik-kisa-yollar" aria-label="Klinik bilgileri">
+            <a href="#hizmetler">Hizmetler ve ücretler <span aria-hidden="true">↗</span></a>
+            <a href="#hekimler">Veteriner hekimler <span aria-hidden="true">↗</span></a>
+            <a href="#calisma-saatleri">Çalışma saatleri <span aria-hidden="true">↗</span></a>
+        </nav>
+    </section>
+
+    <div class="klinik-vitrin-izgara">
+        <section id="hizmetler" class="klinik-yuzey">
+            <h2 class="klinik-ikonlu-baslik"><svg class="klinik-ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM9 6V3h6v3m-3 4v6m-3-3h6"/></svg>Hizmetler ve ücretler</h2>
+
+            <form asp-action="Index" asp-fragment="hizmetler" method="get" class="mb-3">
+                <input type="hidden" name="hizmetId" value="@Model.HizmetId" />
+                <label for="arama" class="form-label">Hizmet adına göre ara</label>
+                <div class="input-group">
+                    <input id="arama" name="arama" type="search" value="@Model.Arama"
+                           class="form-control" placeholder="Örn. Muayene" />
+                    <button type="submit" class="btn btn-primary">Ara</button>
+                </div>
+            </form>
+
+            @if (Model.Hizmetler.Count == 0)
+            {
+                <p class="text-muted mb-0">@(string.IsNullOrEmpty(Model.Arama)
+                    ? "Henüz hizmet yayımlanmadı."
+                    : "Aramana uygun hizmet bulunamadı.")</p>
+            }
+            else
+            {
+                <ul class="list-unstyled mb-0">
+                    @foreach (var hizmet in Model.Hizmetler)
+                    {
+                        <li class="klinik-bilgi-satiri">
+                            <div>
+                                <strong>@hizmet.Ad</strong>
+                                <div class="small text-muted">@hizmet.MuayeneSure dk</div>
+                            </div>
+                            <span class="klinik-ucret">@hizmet.Ucret.ToString("C", turkce)</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+
+        <section id="calisma-saatleri" class="klinik-yuzey">
+            <h2 class="klinik-ikonlu-baslik"><svg class="klinik-ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Çalışma saatleri</h2>
+            @if (Model.Saatler.Count == 0)
+            {
+                <p class="text-muted mb-0">Çalışma saatleri henüz yayımlanmadı.</p>
+            }
+            else
+            {
+                <dl class="mb-0">
+                    @foreach (var gun in Model.Saatler.GroupBy(saat => saat.Gun))
+                    {
+                        <div class="klinik-bilgi-satiri">
+                            <dt>@gunAdlari[(int)gun.Key]</dt>
+                            <dd class="mb-0 text-end">
+                                @foreach (var saat in gun)
+                                {
+                                    <div>@(saat.AcilisSaat.ToString("HH:mm"))–@(saat.KapanisSaat.ToString("HH:mm"))</div>
+                                }
+                            </dd>
+                        </div>
+                    }
+                </dl>
+            }
+        </section>
+    </div>
+
+    <section id="hekimler" class="klinik-yuzey">
+        <div class="klinik-hekim-baslik">
+            <h2 class="klinik-ikonlu-baslik"><svg class="klinik-ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>Veteriner hekimler</h2>
+            <form asp-action="Index" asp-fragment="hekimler" method="get">
+                <input type="hidden" name="arama" value="@Model.Arama" />
+                <label for="hizmetId" class="form-label">Hizmete göre hekim bul</label>
+                <div class="input-group">
+                    <select id="hizmetId" name="hizmetId" class="form-select">
+                        <option value="">Tüm hizmetler</option>
+                        @foreach (var hizmet in Model.HizmetSecenekleri)
+                        {
+                            <option value="@hizmet.Id" selected="@(hizmet.Id == Model.HizmetId)">@hizmet.Ad</option>
+                        }
+                    </select>
+                    <button type="submit" class="btn btn-primary">Filtrele</button>
+                </div>
+            </form>
+        </div>
+
+        @if (Model.Hekimler.Count == 0)
+        {
+            <p class="text-muted mb-0">@(Model.HizmetId.HasValue
+                ? "Bu hizmete atanmış hekim bulunamadı."
+                : "Henüz veteriner hekim yayımlanmadı.")</p>
+        }
+        else
+        {
+            <ul class="klinik-hekim-listesi list-unstyled mb-0">
+                @foreach (var hekim in Model.Hekimler)
+                {
+                    <li class="klinik-hekim-karti">
+                        <h3>@hekim.AdSoyad</h3>
+                        @if (hekim.Uzmanliklar.Count > 0)
+                        {
+                            <p class="text-muted mb-0">@string.Join(" · ", hekim.Uzmanliklar)</p>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </section>
 </div>

@@ -74,19 +74,19 @@ namespace VeterinerKlinikRandevuSistemi.Areas.Identity.Pages.Account
             ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
             ///     directly from your code. This API may change or be removed in future releases.
             /// </summary>
-            [Required]
-            [EmailAddress]
-            [Display(Name = "Email")]
+            [Required(ErrorMessage = "Bu alan zorunludur.")]
+            [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi gir.")]
+            [Display(Name = "E-posta")]
             public string Email { get; set; }
 
             /// <summary>
             ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
             ///     directly from your code. This API may change or be removed in future releases.
             /// </summary>
-            [Required]
-            [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
+            [Required(ErrorMessage = "Bu alan zorunludur.")]
+            [StringLength(100, ErrorMessage = "Parola {2} ile {1} karakter arasında olmalı.", MinimumLength = 6)]
             [DataType(DataType.Password)]
-            [Display(Name = "Password")]
+            [Display(Name = "Parola")]
             public string Password { get; set; }
 
             /// <summary>
@@ -94,8 +94,8 @@ namespace VeterinerKlinikRandevuSistemi.Areas.Identity.Pages.Account
             ///     directly from your code. This API may change or be removed in future releases.
             /// </summary>
             [DataType(DataType.Password)]
-            [Display(Name = "Confirm password")]
-            [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
+            [Display(Name = "Parolayı doğrula")]
+            [Compare("Password", ErrorMessage = "Parolalar eşleşmiyor.")]
             public string ConfirmPassword { get; set; }
         }
 

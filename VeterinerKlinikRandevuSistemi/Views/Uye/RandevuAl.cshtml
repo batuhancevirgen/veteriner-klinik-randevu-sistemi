@@ -8,33 +8,37 @@
 <form id="randevuAramaFormu"
       data-api-url="@Url.Action("UygunSaatler", "RandevuApi")"
       data-saat-sec-url="@Url.Action("RandevuSaatiSec", "Uye")"
-      class="mb-4">
+      class="bg-white border rounded-3 shadow-sm p-3 p-lg-4 mb-4">
 
-    <div class="mb-3">
-        <label for="hayvanId" class="form-label">Evcil hayvan</label>
-        <select id="hayvanId" name="hayvanId" class="form-select"
-                asp-items="ViewBag.HayvanSecenekleri" required>
-            <option value="">Hayvan seç</option>
-        </select>
+    <div class="row g-3 mb-3">
+        <div class="col-12 col-md-4">
+            <label for="hayvanId" class="form-label">Evcil hayvan</label>
+            <select id="hayvanId" name="hayvanId" class="form-select"
+                    asp-items="ViewBag.HayvanSecenekleri" required>
+                <option value="">Hayvan seç</option>
+            </select>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <label for="hizmetId" class="form-label">Hizmet</label>
+            <select id="hizmetId" name="hizmetId" class="form-select"
+                    asp-items="ViewBag.HizmetSecenekleri" required>
+                <option value="">Hizmet seç</option>
+            </select>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <label for="tarih" class="form-label">Randevu tarihi</label>
+            <input id="tarih" name="tarih" type="date" class="form-control"
+                   min="@(bugun.ToString("yyyy-MM-dd"))"
+                   max="@(bugun.AddDays(13).ToString("yyyy-MM-dd"))" required />
+        </div>
     </div>
 
-    <div class="mb-3">
-        <label for="hizmetId" class="form-label">Hizmet</label>
-        <select id="hizmetId" name="hizmetId" class="form-select"
-                asp-items="ViewBag.HizmetSecenekleri" required>
-            <option value="">Hizmet seç</option>
-        </select>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">Uygun Hekimleri Göster</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Üye paneline dön</a>
     </div>
-
-    <div class="mb-3">
-        <label for="tarih" class="form-label">Randevu tarihi</label>
-        <input id="tarih" name="tarih" type="date" class="form-control"
-               min="@(bugun.ToString("yyyy-MM-dd"))"
-               max="@(bugun.AddDays(13).ToString("yyyy-MM-dd"))" required />
-    </div>
-
-    <button type="submit" class="btn btn-primary">Uygun Hekimleri Göster</button>
-    <a asp-action="Index" class="btn btn-secondary">Üye paneline dön</a>
 </form>
 
 <p id="randevuAramaMesaji" role="status"></p>
@@ -93,7 +97,8 @@
                     const saatler = document.createElement("p");
                     saatler.textContent = hekim.saatler.join(" · ");
 
-                    const saatSecUrl = new URL(form.dataset.saatSecUrl, window.location.origin);
+                    const saatSecUrl = new URL(
+                        form.dataset.saatSecUrl, window.location.origin);
                     saatSecUrl.search = new URLSearchParams({
                         hayvanId,
                         hizmetId,

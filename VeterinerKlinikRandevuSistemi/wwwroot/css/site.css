@@ -29,3 +29,232 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+.clinic-shell {
+    --clinic-text: #173b34;
+    --clinic-border: #d9e6df;
+    background-color: #f5f8f6;
+    color: var(--clinic-text);
+}
+
+    .clinic-shell header .navbar {
+        border-bottom-color: var(--clinic-border) !important;
+    }
+
+    .clinic-shell .navbar-brand {
+        color: var(--clinic-text);
+        font-weight: 700;
+    }
+
+    .clinic-shell main {
+        padding-top: 1.5rem;
+    }
+
+        .clinic-shell main h1 {
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+        }
+
+    .clinic-shell .btn-primary {
+        --bs-btn-bg: #21675a;
+        --bs-btn-border-color: #21675a;
+        --bs-btn-hover-bg: #194f45;
+        --bs-btn-hover-border-color: #194f45;
+        --bs-btn-active-bg: #153f37;
+        --bs-btn-active-border-color: #153f37;
+        --bs-btn-disabled-bg: #21675a;
+        --bs-btn-disabled-border-color: #21675a;
+    }
+    .clinic-shell .randevu-gun-karti > summary {
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .clinic-shell .randevu-gun-karti[open] > summary {
+        color: #21675a;
+    }
+
+    .clinic-shell .randevu-gun-karti .btn-outline-primary {
+        --bs-btn-color: #21675a;
+        --bs-btn-border-color: #21675a;
+        --bs-btn-hover-color: #fff;
+        --bs-btn-hover-bg: #21675a;
+        --bs-btn-hover-border-color: #21675a;
+        --bs-btn-active-color: #fff;
+        --bs-btn-active-bg: #194f45;
+        --bs-btn-active-border-color: #194f45;
+    }
+
+.klinik-vitrin {
+    display: grid;
+    gap: 1.5rem;
+    padding-block: 1rem 3rem;
+}
+
+.klinik-vitrin section[id] {
+    scroll-margin-top: 1.5rem;
+}
+
+.klinik-karsilama {
+    display: grid;
+    grid-template-columns: 1.8fr 1fr;
+    align-items: end;
+    gap: clamp(1.5rem, 5vw, 4rem);
+    padding: clamp(1.5rem, 6vw, 4.5rem);
+    border-radius: 1.5rem;
+    color: #fff;
+    background: linear-gradient(135deg, #12392f, #21675a);
+}
+
+.klinik-karsilama h1 {
+    font-size: clamp(2rem, 5.4vw, 4.6rem);
+    line-height: 1.05;
+    letter-spacing: -.045em;
+    margin-bottom: 1rem;
+}
+
+.klinik-karsilama p {
+    max-width: 35ch;
+    margin-bottom: 1.5rem;
+    color: #e5f2ec;
+    font-size: 1.1rem;
+}
+
+.klinik-kisa-yollar {
+    border-top: 1px solid #ffffff55;
+}
+
+.klinik-kisa-yollar a {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .85rem .15rem;
+    border-bottom: 1px solid #ffffff55;
+    color: #fff;
+    text-underline-offset: .25em;
+}
+
+.klinik-vitrin-izgara {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.klinik-yuzey {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid #d9e6df;
+    border-radius: 1.25rem;
+    background: #fff;
+    box-shadow: 0 .5rem 2rem #173b3409;
+}
+
+.klinik-yuzey h2 {
+    font-size: 1.45rem;
+    letter-spacing: -.025em;
+    margin-bottom: 1rem;
+}
+
+.klinik-bilgi-satiri {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+    padding-block: .8rem;
+    border-top: 1px solid #e5ede8;
+}
+
+.klinik-ucret {
+    font-weight: 700;
+    color: #21675a;
+}
+
+.klinik-hekim-baslik {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: .75rem 2rem;
+    margin-bottom: 1.25rem;
+}
+
+.klinik-hekim-listesi {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: .75rem;
+}
+
+.klinik-hekim-karti {
+    padding: 1rem;
+    border-radius: .75rem;
+    background: #f0f6f2;
+}
+
+.klinik-hekim-karti h3 {
+    margin-bottom: .25rem;
+    font-size: 1.1rem;
+}
+
+@media (max-width: 767.98px) {
+    .klinik-karsilama,
+    .klinik-vitrin-izgara {
+        grid-template-columns: 1fr;
+    }
+}
+
+.klinik-ust-menu {
+    padding-block: .75rem;
+}
+
+.klinik-ust-menu .navbar-brand,
+.klinik-ikonlu-baslik {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+}
+
+.klinik-ust-menu .navbar-brand {
+    margin-inline-end: 1.6rem;
+}
+
+.klinik-marka {
+    display: grid;
+    place-items: center;
+    inline-size: 2.4rem;
+    block-size: 2.4rem;
+    border-radius: .75rem;
+    background: #21675a;
+    color: #fff;
+}
+
+.klinik-ikon {
+    inline-size: 1.35rem;
+    block-size: 1.35rem;
+    flex-shrink: 0;
+}
+
+.klinik-ikonlu-baslik .klinik-ikon {
+    color: #21675a;
+}
+
+.klinik-kimlik-karti, .klinik-hesap-karti {
+    border: 1px solid #d9e6df;
+    border-radius: 1.25rem;
+    background: #fff;
+    padding: clamp(1.25rem, 4vw, 2.25rem);
+    box-shadow: 0 .5rem 2rem #173b3409;
+}
+
+.klinik-kimlik-karti {
+    max-width: 34rem;
+    margin: 1rem auto 3rem;
+}
+
+.klinik-hesap-karti .nav-link {
+    color: #21675a;
+}
+
+.klinik-hesap-karti .nav-link.active {
+    color: #fff;
+    background: #21675a;
+}

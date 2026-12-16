@@ -10,6 +10,7 @@
 
 <div class="row g-4">
     <section class="col-md-6">
+        <div class="bg-white border rounded-3 shadow-sm p-3 p-lg-4 h-100">
         <h2>Evcil Hayvanlarım</h2>
 
         <a asp-action="Create" class="btn btn-primary mb-3">Evcil Hayvan Ekle</a>
@@ -20,27 +21,34 @@
         }
         else
         {
-            <ul>
-                @foreach (var hayvan in Model.Hayvanlar)
-                {
-                    <li class="mb-2">
-                        @hayvan.HayvanAd (@hayvan.HayvanTur)
+                <ul class="list-group list-group-flush">
+                    @foreach (var hayvan in Model.Hayvanlar)
+                    {
+                        <li class="list-group-item px-0 py-3">
+                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                                <div>
+                                    <strong>@hayvan.HayvanAd</strong>
+                                    <div class="small text-muted">@hayvan.HayvanTur</div>
+                                </div>
 
-                        <a asp-action="Edit" asp-route-id="@hayvan.Id"
-                           class="btn btn-outline-primary btn-sm">Düzenle</a>
-
-                        <a asp-action="Delete" asp-route-id="@hayvan.Id"
-                           class="btn btn-outline-danger btn-sm">Sil</a>
-
-                        <a asp-action="AsiGecmisi" asp-route-id="@hayvan.Id"
-                           class="btn btn-outline-primary btn-sm">Aşı Geçmişi</a>
-                    </li>
-                }
-            </ul>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a asp-action="AsiGecmisi" asp-route-id="@hayvan.Id"
+                                       class="btn btn-outline-primary btn-sm">Aşı Geçmişi</a>
+                                    <a asp-action="Edit" asp-route-id="@hayvan.Id"
+                                       class="btn btn-outline-secondary btn-sm">Düzenle</a>
+                                    <a asp-action="Delete" asp-route-id="@hayvan.Id"
+                                       class="btn btn-outline-danger btn-sm">Sil</a>
+                                </div>
+                            </div>
+                        </li>
+                    }
+                </ul>
         }
+        </div>
     </section>
 
     <section class="col-md-6">
+        <div class="bg-white border rounded-3 shadow-sm p-3 p-lg-4 h-100">
         <h2>Yaklaşan Randevularım</h2>
 
         <a asp-action="RandevuAl" class="btn btn-primary mb-3">Randevu Al</a>
@@ -58,14 +66,21 @@
             <ul>
                 @foreach (var randevu in Model.YaklasanRandevular)
                 {
-                    var durum = randevu.Durum == RandevuDurumu.Onaylandi
-                        ? "Onaylandı"
-                        : "Bekliyor";
+                        var onaylandi = randevu.Durum == RandevuDurumu.Onaylandi;
+                        var durum = onaylandi ? "Onaylandı" : "Bekliyor";
+                        <li class="list-group-item px-0 py-3">
+                            <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-2">
+                                <div>
+                                    <strong>@randevu.HayvanAdi</strong>
+                                    <div class="small text-muted">
+                                        @(randevu.BaslangicZamani.ToString("dd.MM.yyyy · HH:mm"))
+                                    </div>
+                                </div>
 
-                    <li class="mb-2">
-                        @randevu.HayvanAdi ·
-                        @(randevu.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")) ·
-                        @durum
+                                <span class="badge rounded-pill @(onaylandi ? "bg-success" : "bg-warning text-dark")">
+                                    @durum
+                                </span>
+                            </div>
 
                         @if (randevu.Durum == RandevuDurumu.Bekliyor)
                         {
@@ -92,5 +107,6 @@
                 }
             </ul>
         }
+        </div>
     </section>
 </div>

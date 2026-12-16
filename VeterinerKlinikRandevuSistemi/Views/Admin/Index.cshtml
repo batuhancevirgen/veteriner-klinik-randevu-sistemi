@@ -1,27 +1,43 @@
 ﻿@{
     ViewData["Title"] = "Yönetim Paneli";
+
+    var panelBaglantilari = new[]
+    {
+        (Baslik: "Randevu Yönetimi", Controller: "RandevuYonetimi", Action: "Index",
+            Aciklama: "Bekleyen randevuları onayla veya reddet."),
+        (Baslik: "Klinik Hizmetleri", Controller: "Hizmetler", Action: "Index",
+            Aciklama: "Hizmetleri, süreleri ve ücretleri düzenle."),
+        (Baslik: "Veteriner Hekim Yönetimi", Controller: "VeterinerHekimler", Action: "Index",
+            Aciklama: "Hekim profillerini, hizmetlerini ve müsaitlik saatlerini yönet."),
+        (Baslik: "Uzmanlık Alanları", Controller: "Uzmanliklar", Action: "Index",
+            Aciklama: "Hekimlere atanabilecek uzmanlıkları tanımla."),
+        (Baslik: "Klinik Çalışma Saatleri", Controller: "KlinikSaatleri", Action: "Index",
+            Aciklama: "Kliniğin haftalık açık olduğu saatleri belirle."),
+        (Baslik: "Aşı Kaydı Ekle", Controller: "AsiKayitlari", Action: "Create",
+            Aciklama: "Bir evcil hayvan için yeni aşı kaydı oluştur."),
+        (Baslik: "Aşı Kayıtları", Controller: "AsiKayitlari", Action: "Index",
+            Aciklama: "Mevcut aşı kayıtlarını görüntüle ve düzenle.")
+    };
 }
 
 <h1>Yönetim Paneli</h1>
 
-<a asp-controller="Hizmetler" asp-action="Index" class="btn btn-primary">
-    Klinik Hizmetleri
-</a>
-<a asp-controller="VeterinerHekimler" asp-action="Index" class="btn btn-primary">
-    Veteriner Hekim Yönetimi
-</a>
-<a asp-controller="Uzmanliklar" asp-action="Index" class="btn btn-primary">
-    Uzmanlık Alanları
-</a>
-<a asp-controller="KlinikSaatleri" asp-action="Index" class="btn btn-primary">
-    Klinik Çalışma Saatleri
-</a>
-<a asp-controller="AsiKayitlari" asp-action="Create" class="btn btn-primary">
-    Aşı Kaydı Ekle
-</a>
-<a asp-controller="AsiKayitlari" asp-action="Index" class="btn btn-primary">
-    Aşı Kayıtları
-</a>
-<a asp-controller="RandevuYonetimi" asp-action="Index" class="btn btn-primary">
-    Randevu Yönetimi
-</a>
+<div class="row g-3">
+    @foreach (var baglanti in panelBaglantilari)
+    {
+        <div class="col-12 col-md-6 col-xl-4">
+            <article class="card h-100 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5">
+                        <a asp-area="" asp-controller="@baglanti.Controller"
+                           asp-action="@baglanti.Action"
+                           class="link-success stretched-link">
+                            @baglanti.Baslik
+                        </a>
+                    </h2>
+                    <p class="text-muted mb-0">@baglanti.Aciklama</p>
+                </div>
+            </article>
+        </div>
+    }
+</div>
