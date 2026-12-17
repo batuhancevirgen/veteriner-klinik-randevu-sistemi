@@ -1,0 +1,49 @@
+@model List<HekimHizmet>
+@{
+    ViewData["Title"] = "MCP test istemcisi";
+    var bugun = DateTime.Today;
+}
+<div class="d-flex justify-content-between align-items-center flex-wrap mb-3">
+    <h1 class="h3">MCP test istemcisi</h1>
+    <a asp-controller="Uye" asp-action="Index">Üye paneline dön</a>
+</div>
+<div id="baglanti" class="alert alert-light border" role="status">MCP bağlantısı kuruluyor…</div>
+<div class="row g-3">
+    <div class="col-lg-5">
+        <fieldset id="secim" disabled class="bg-white border rounded-3 p-4">
+            <label for="hayvan" class="form-label">Evcil hayvan</label>
+            <select id="hayvan" class="form-select mb-2">
+                @foreach (var h in ViewBag.Hayvanlar)
+                {
+                    <option value="@h.Id">@h.HayvanAd (#@h.Id)</option>
+                }
+            </select>
+            <button id="asi" class="btn btn-outline-primary w-100">Aşı takvimini getir</button>
+            <hr />
+            <label for="es" class="form-label">Hizmet ve hekim</label>
+            <select id="es" class="form-select mb-3">
+                @foreach (var x in Model)
+                {
+                    <option value="@x.HizmetId" data-hekim="@x.VeterinerHekimId">@x.Hizmet?.Ad · @x.VeterinerHekim?.HekimAdSoyad</option>
+                }
+            </select>
+            <label for="gun" class="form-label">Tarih</label>
+            <input id="gun" type="date" class="form-control mb-2" required
+                   min="@bugun.ToString("yyyy-MM-dd")" max="@bugun.AddDays(13).ToString("yyyy-MM-dd")"
+                   value="@bugun.AddDays(1).ToString("yyyy-MM-dd")" />
+            <button id="ara" class="btn btn-outline-primary w-100">Uygun saatleri getir</button>
+            <hr />
+            <label for="saat" class="form-label">Başlangıç saati</label>
+            <select id="saat" class="form-select mb-2"></select>
+            <button id="kaydet" disabled class="btn btn-primary w-100">Randevu oluştur</button>
+            <small>Onay verirsen veritabanına bekleyen bir randevu eklenir.</small>
+        </fieldset>
+    </div>
+    <div class="col-lg-7">
+        <p id="durum" role="status"></p>
+        <div id="kayitlar" data-url="@Url.Content("~/mcp")"></div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/mcp-test.js" asp-append-version="true"></script>
+}

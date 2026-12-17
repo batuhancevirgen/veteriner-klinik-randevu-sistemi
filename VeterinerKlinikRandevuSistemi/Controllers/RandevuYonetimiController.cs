@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -11,10 +11,62 @@ namespace VeterinerKlinikRandevuSistemi.Controllers;
 public class RandevuYonetimiController(ApplicationDbContext context) : Controller
 {
     [HttpGet]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string sekme = "program")
     {
+        if (User.IsInRole("Admin"))
+            return await YoneticiListesi();
+
+        var kimlik = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(kimlik))
+            return Forbid();
+
+        var hekim = await context.VeterinerHekimler.AsNoTracking()
+            .FirstOrDefaultAsync(h => h.KullaniciId == kimlik);
+        if (hekim == null)
+            return Forbid();
+
         var simdi = DateTime.Now;
-        var muayeneYapabilir = User.IsInRole("Veteriner") && !User.IsInRole("Admin");
+        var bugun = simdi.Date;
+        var yarin = bugun.AddDays(1);
+        var tumu = context.Randevular.AsNoTracking().Where(r => r.VeterinerHekimId == hekim.Id);
+        var aktif = tumu.Where(r => r.Durum == RandevuDurumu.Bekliyor ||
+            r.Durum == RandevuDurumu.Onaylandi);
+        var gunluk = aktif.Where(r => r.BaslangicZamani >= bugun && r.BaslangicZamani < yarin);
+        var bekleyen = aktif.Where(r => r.Durum == RandevuDurumu.Bekliyor);
+        var notBekleyen = aktif.Where(r => r.Durum == RandevuDurumu.Onaylandi &&
+            r.BaslangicZamani.AddMinutes(r.SureDk) <= simdi);
+        var liste = sekme switch
+        {
+            "bugun" => gunluk,
+            "bekleyen" => bekleyen,
+            "notlar" => notBekleyen,
+            "gecmis" => tumu.Where(r => r.Durum == RandevuDurumu.Tamamlandi ||
+                r.Durum == RandevuDurumu.IptalEdildi || r.Durum == RandevuDurumu.Reddedildi),
+            _ => aktif
+        };
+
+        var sorgu = from r in liste
+                    join h in context.EvcilHayvanlar on r.EvcilHayvanId equals h.Id
+                    join hizmet in context.Hizmetler on r.HizmetId equals hizmet.Id
+                    select new { r, h, hizmet.Ad };
+        var sirali = sekme == "gecmis"
+            ? sorgu.OrderByDescending(x => x.r.BaslangicZamani)
+            : sorgu.OrderBy(x => x.r.BaslangicZamani);
+        var kayitlar = await sirali.Select(x => new HekimRandevusu(
+            x.r.Id, x.h.HayvanAd, x.h.HayvanTur, x.h.HayvanIrk, x.h.HayvanKg,
+            x.Ad, x.r.BaslangicZamani, x.r.SureDk, x.r.Durum, x.r.MuayeneNotu)).ToListAsync();
+
+        var mesai = await context.HekimMusaitlikler.AsNoTracking()
+            .Where(m => m.VeterinerHekimId == hekim.Id)
+            .OrderBy(m => m.BaslangicSaat).ToListAsync();
+
+        return View("Hekim", new HekimPaneli(hekim.HekimAdSoyad, simdi, sekme,
+            await gunluk.CountAsync(), await bekleyen.CountAsync(), await notBekleyen.CountAsync(),
+            mesai, kayitlar));
+    }
+
+    private async Task<IActionResult> YoneticiListesi()
+    {
         var randevular = await (
             from randevu in ErisilebilirRandevular()
             join hayvan in context.EvcilHayvanlar
@@ -24,16 +76,13 @@ public class RandevuYonetimiController(ApplicationDbContext context) : Controlle
             join hizmet in context.Hizmetler
                 on randevu.HizmetId equals hizmet.Id
             where randevu.Durum == RandevuDurumu.Bekliyor
-                || (muayeneYapabilir
-                    && randevu.Durum == RandevuDurumu.Onaylandi
-                    && randevu.BaslangicZamani.AddMinutes(randevu.SureDk) <= simdi)
             orderby randevu.BaslangicZamani
             select new RandevuOnaySatiri(
                 randevu.Id, hayvan.HayvanAd, hekim.HekimAdSoyad,
                 hizmet.Ad, randevu.BaslangicZamani, randevu.Durum)
         ).ToListAsync();
 
-        return View(randevular);
+        return View("Index", randevular);
     }
 
     [HttpPost]
@@ -54,7 +103,11 @@ public class RandevuYonetimiController(ApplicationDbContext context) : Controlle
             .ExecuteUpdateAsync(guncelle => guncelle
                 .SetProperty(r => r.Durum, yeniDurum));
 
-        if (etkilenenSatir == 0)
+        if (etkilenenSatir == 1)
+        {
+            TempData["RandevuMesaji"] = onayla.Value ? "Randevu onaylandı." : "Randevu reddedildi.";
+        }
+        else
         {
             TempData["RandevuMesaji"] =
                 "Bu randevu zaten işlenmiş veya bu randevuya erişimin yok.";

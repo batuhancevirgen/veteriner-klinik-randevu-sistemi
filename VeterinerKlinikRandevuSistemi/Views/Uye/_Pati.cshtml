@@ -1,0 +1,81 @@
+@inject Microsoft.Extensions.Configuration.IConfiguration Ayarlar
+@model VeterinerKlinikRandevuSistemi.Models.UyePaneliViewModel
+@{
+    var bugun = DateTime.Today;
+}
+<dialog id="pati" aria-labelledby="pati-baslik" data-yorum="@Url.Action("Yorumla", "PatiYorum")" data-mcp="@Url.Content("~/mcp")"
+        data-api="@Url.Action("UygunSaatler", "RandevuApi")" data-panel="@Url.Action("Index", "Uye")">
+    <header class="d-flex align-items-center gap-3 p-3">
+        <svg class="pati-avatar" viewBox="0 0 52 52" aria-hidden="true">
+            <circle cx="26" cy="26" r="26" fill="#c4f1df"/>
+            <path fill="#214e45" d="M9 28 11 9 22 17Q26 16 30 17L41 9 43 28C45 48 7 48 9 28"/>
+            <path fill="#ffbf93" d="M14 16 20 20 14 22M38 16 32 20 38 22"/>
+            <g fill="white"><circle cx="19" cy="27" r="2"/><circle cx="33" cy="27" r="2"/></g>
+            <path d="M23 30H29L26 33Z" fill="#ffbf93"/>
+            <path d="M21 34Q24 37 26 33Q28 37 31 34" fill="none" stroke="white" stroke-linecap="round"/>
+        </svg>
+        <div class="me-auto"><h2 id="pati-baslik" class="h5 mb-0 text-white">Pati Asistan</h2>
+            <small>Aşı takibi ve randevu</small></div>
+        <form method="dialog"><button class="btn-close btn-close-white" aria-label="Kapat"></button></form>
+    </header>
+    @if (Model.Hayvanlar.Count == 0)
+    {
+        <div class="p-4">
+            <p>Aşı ve randevu bilgilerine ulaşmak için önce evcil hayvanını kaydet.</p>
+            <a asp-action="Create" class="btn btn-primary">Evcil hayvan ekle</a>
+        </div>
+    }
+    else
+    {
+        <div class="p-3 border-bottom">
+            <label for="pati-hayvan" class="form-label small">Evcil hayvan</label>
+            <select id="pati-hayvan" class="form-select">
+                @foreach (var h in Model.Hayvanlar)
+                {
+                    <option value="@h.Id" data-ad="@h.HayvanAd">@h.HayvanAd · @h.HayvanTur</option>
+                }
+            </select>
+        </div>
+        <div id="pati-akis" role="log" aria-label="Konuşma" class="p-3">
+            <p>Merhaba, ben Pati! Aşı, muayene ve randevu kayıtlarını gösterebilirim. Tüm seçenekler için Yardım’a dokun.</p>
+            <form id="pati-ara" class="pati-kart" hidden>
+                <label for="pati-hizmet" class="small">Hizmet</label>
+                <select id="pati-hizmet" class="form-select mb-2" asp-items="ViewBag.PatiHizmetler" required>
+                    <option value="">Hizmet seç</option>
+                </select>
+                <label for="pati-gun" class="small">Tarih</label>
+                <div class="input-group">
+                    <input id="pati-gun" type="date" class="form-control" required
+                           min="@bugun.ToString("yyyy-MM-dd")" max="@bugun.AddDays(13).ToString("yyyy-MM-dd")" />
+                    <button class="btn btn-primary">Ara</button>
+                </div>
+            </form>
+        </div>
+        <div class="p-3 border-top">
+            <div id="pati-kisayol" class="d-flex flex-wrap gap-2 mb-2">
+                <button class="pati-chip">Aşı takvimi</button>
+                <button class="pati-chip">Randevularım</button>
+                <button class="pati-chip">Randevu al</button>
+                <button class="pati-chip">Yardım</button>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(Ayarlar["Gemini:ApiKey"]))
+            {
+                <div class="small mb-2">
+                    @Html.AntiForgeryToken()
+                    <label><input type="checkbox" id="pati-izin" autocomplete="off" />
+                        Yazdığım soruları Gemini’ye gönder</label>
+                    <span id="pati-mod" role="status" class="d-block text-success">Yerel</span>
+                    <small class="text-muted">Google’a kişisel veya hassas bilgi gönderme. Kısayollar yerel çalışır.</small>
+                </div>
+            }
+            <form id="pati-sor" class="input-group">
+                <input class="form-control" aria-label="Sorun" placeholder="Örn. Yarın muayene için saat var mı?" maxlength="180" required />
+                <button class="btn btn-primary">Gönder</button>
+            </form>
+        </div>
+        <script type="application/json" id="pati-randevular">@Json.Serialize(Model.YaklasanRandevular.Select(r => new {
+            id = r.EvcilHayvanId, tarih = r.BaslangicZamani.ToString("dd.MM.yyyy HH:mm"),
+            durum = r.Durum == VeterinerKlinikRandevuSistemi.Models.RandevuDurumu.Onaylandi ? "Onaylandı" : "Bekliyor"
+        }))</script>
+    }
+</dialog>

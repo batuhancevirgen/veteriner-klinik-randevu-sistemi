@@ -1,0 +1,119 @@
+@using VeterinerKlinikRandevuSistemi.Models
+@model HekimPaneli
+@{
+    ViewData["Title"] = "Hekim paneli";
+    var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+    var sekmeler = new[] { ("program", "Programım"), ("bugun", "Bugün"), ("bekleyen", "Onay bekleyenler"),
+        ("notlar", "Not bekleyenler"), ("gecmis", "Geçmiş") };
+}
+<link rel="stylesheet" href="~/css/hekim.css" asp-append-version="true" />
+<div class="hekim">
+    <div class="hekim-ust">
+        <div>
+            <div class="small mb-2">@Model.Simdi.ToString("dd MMMM yyyy, dddd", tr)</div>
+            <h1>Merhaba, @Model.Ad</h1>
+        </div>
+        <div class="hekim-sayilar">
+            <a asp-action="Index" asp-route-sekme="bugun"><strong>@Model.Bugun</strong>Bugünkü program</a>
+            <a asp-action="Index" asp-route-sekme="bekleyen"><strong>@Model.Bekleyen</strong>Onay bekliyor</a>
+            <a asp-action="Index" asp-route-sekme="notlar"><strong>@Model.NotBekleyen</strong>Not bekliyor</a>
+        </div>
+    </div>
+    @if (TempData["RandevuMesaji"] is string mesaj)
+    {
+        <p class="alert alert-info" role="status">@mesaj</p>
+    }
+    <div class="hekim-grid">
+        <section class="hekim-kart">
+            <h2>Randevularım</h2>
+            <nav aria-label="Randevu filtreleri">
+                @foreach (var (kod, baslik) in sekmeler)
+                {
+                    <a asp-action="Index" asp-route-sekme="@kod"
+                       aria-current="@(Model.Sekme == kod ? "page" : null)">@baslik</a>
+                }
+            </nav>
+            @if (Model.Kayitlar.Count == 0)
+            {
+                <p class="mt-4 text-muted">Bu listede randevu yok.</p>
+            }
+            @foreach (var grup in Model.Kayitlar.GroupBy(r => r.Baslangic.Date))
+            {
+                <h3>@grup.Key.ToString("dd MMMM yyyy, dddd", tr)</h3>
+                @foreach (var r in grup)
+                {
+                    var notGerekli = r.Durum == RandevuDurumu.Onaylandi && r.Bitis <= Model.Simdi;
+                    var durum = r.Durum switch
+                    {
+                        RandevuDurumu.Bekliyor => "Onay bekliyor",
+                        RandevuDurumu.Onaylandi => notGerekli ? "Not bekliyor" : "Onaylandı",
+                        RandevuDurumu.Reddedildi => "Reddedildi",
+                        RandevuDurumu.IptalEdildi => "İptal edildi",
+                        _ => "Tamamlandı"
+                    };
+                    <article class="hekim-satir">
+                        <div class="hekim-saat">
+                            <strong>@r.Baslangic.ToString("HH:mm")</strong>
+                            <small>@r.Sure dk</small>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <strong>@r.Hayvan</strong>
+                                <span class="hekim-durum @(notGerekli || r.Durum == RandevuDurumu.Bekliyor ? "bekle" : "")">@durum</span>
+                            </div>
+                            <div>@r.Hizmet</div>
+                            <small class="text-muted">@r.Tur · @r.Irk · @r.Kilo.ToString("0.##", tr) kg</small>
+                        </div>
+                        @if (r.Durum == RandevuDurumu.Bekliyor)
+                        {
+                            <form asp-action="KararVer" asp-route-id="@r.Id" method="post" class="d-flex gap-2">
+                                <button name="onayla" value="true" class="btn btn-primary btn-sm">Onayla</button>
+                                <button name="onayla" value="false" class="btn btn-outline-danger btn-sm"
+                                        onclick="return confirm('Randevuyu reddetmek istiyor musun?')">Reddet</button>
+                            </form>
+                        }
+                        @if (notGerekli)
+                        {
+                            <details class="w-100">
+                                <summary>Muayene notu ekle</summary>
+                                <form asp-action="MuayeneyiTamamla" asp-route-id="@r.Id" method="post" class="mt-2">
+                                    <label for="not-@r.Id">Muayene notu</label>
+                                    <textarea id="not-@r.Id" class="form-control my-2" name="muayeneNotu" rows="3" maxlength="1000" required></textarea>
+                                    <button class="btn btn-primary btn-sm">Muayeneyi tamamla</button>
+                                </form>
+                            </details>
+                        }
+                        else if (!string.IsNullOrWhiteSpace(r.Not))
+                        {
+                            <details class="w-100">
+                                <summary>Muayene notunu oku</summary>
+                                <p class="text-break mt-2">@r.Not</p>
+                            </details>
+                        }
+                    </article>
+                }
+            }
+        </section>
+        <aside class="hekim-kart">
+            <h2>Haftalık mesaim</h2>
+            @for (var i = 1; i <= 7; i++)
+            {
+                var gun = (DayOfWeek)(i % 7);
+                var araliklar = Model.Mesai.Where(m => m.Gun == gun).ToList();
+                <div class="hekim-gun @(gun == Model.Simdi.DayOfWeek ? "bugun" : "")">
+                    <strong>@tr.DateTimeFormat.GetDayName(gun)</strong>
+                    <div class="text-end">
+                        @if (araliklar.Count == 0)
+                        {
+                            <span>Mesai yok</span>
+                        }
+                        @foreach (var m in araliklar)
+                        {
+                            <div>@m.BaslangicSaat.ToString("HH:mm") – @m.BitisSaat.ToString("HH:mm")</div>
+                        }
+                    </div>
+                </div>
+            }
+        </aside>
+    </div>
+</div>

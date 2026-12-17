@@ -97,41 +97,90 @@ body {
 
 .klinik-karsilama {
     display: grid;
-    grid-template-columns: 1.8fr 1fr;
-    align-items: end;
-    gap: clamp(1.5rem, 5vw, 4rem);
-    padding: clamp(1.5rem, 6vw, 4.5rem);
-    border-radius: 1.5rem;
-    color: #fff;
-    background: linear-gradient(135deg, #12392f, #21675a);
+    grid-template-columns: 48% 52%;
+    align-items: center;
+    overflow: hidden;
+    isolation: isolate;
+    position: relative;
+    border-radius: 1.6rem;
+    color: #103f35;
+    background: #d9efe4;
+}
+
+.klinik-metin {
+    z-index: 1;
+    padding: clamp(1.6rem, 4vw, 3.7rem) 0 clamp(1.6rem, 4vw, 3.7rem) clamp(1.6rem, 4vw, 3.7rem);
+}
+
+.klinik-karsilama img {
+    position: absolute;
+    inset: auto 0 0 auto;
+    width: 55%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 40%;
+    mask-image: linear-gradient(to right, transparent, black 17%);
+}
+
+.klinik-bugun {
+    display: inline-block;
+    padding: .42rem .85rem;
+    background: #ffffffa8;
+    border-radius: 2rem;
+    color: #205e50;
+    font-weight: 600;
+    font-size: .9rem;
+    text-decoration: none;
+    margin-bottom: 1.1rem;
 }
 
 .klinik-karsilama h1 {
-    font-size: clamp(2rem, 5.4vw, 4.6rem);
-    line-height: 1.05;
-    letter-spacing: -.045em;
-    margin-bottom: 1rem;
+    font-size: clamp(2rem, 4.25vw, 3.85rem);
+    line-height: 1.07;
+    letter-spacing: -.04em;
 }
 
 .klinik-karsilama p {
-    max-width: 35ch;
+    max-width: 34ch;
     margin-bottom: 1.5rem;
-    color: #e5f2ec;
+    color: #355d52;
     font-size: 1.1rem;
 }
 
-.klinik-kisa-yollar {
-    border-top: 1px solid #ffffff55;
+.klinik-karsilama .btn { padding: .75rem 1.15rem; border-radius: 2rem; font-weight: 600; }
+.klinik-karsilama .btn-light { color: #194f45; }
+.klinik-karsilama .btn span { margin-left: .5rem; }
+.klinik-sec { color: #206354; font-size: .9rem; text-underline-offset: .18rem; }
+#hizmetler .klinik-bilgi-satiri { align-items: center; }
+#hizmetler .klinik-bilgi-satiri > div { flex: 1 1 10rem; }
+.klinik-ucret { min-width: 6rem; text-align: right; }
+.klinik-aktif-gun { background: #e5f5eb; border-radius: .7rem; padding-inline: .75rem; }
+.klinik-harf {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    margin-bottom: .9rem;
+    background: #d0e9dd;
+    color: #174f41;
+    font-weight: 700;
 }
-
-.klinik-kisa-yollar a {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: .85rem .15rem;
-    border-bottom: 1px solid #ffffff55;
-    color: #fff;
-    text-underline-offset: .25em;
+.klinik-hekim-karti:nth-child(even) .klinik-harf { background: #f7e5bf; color: #764c19; }
+.klinik-hekim-karti summary { color: #21675a; font-weight: 600; }
+.klinik-hekim-karti details { font-size: .9rem; }
+.klinik-vitrin { overflow-wrap: anywhere; }
+@media (max-width: 991.98px) {
+    .klinik-karsilama { grid-template-columns: 1fr; }
+    .klinik-metin { padding: 1.7rem 1.3rem 0; }
+    .klinik-karsilama img {
+        position: static;
+        width: 100%;
+        height: auto;
+        mask-image: linear-gradient(to bottom, transparent, black 15%);
+    }
+    .klinik-karsilama .btn { padding: .65rem .9rem; }
+    #hizmetler .klinik-bilgi-satiri > div { flex-basis: 100%; }
 }
 
 .klinik-vitrin-izgara {
@@ -257,4 +306,124 @@ body {
 .klinik-hesap-karti .nav-link.active {
     color: #fff;
     background: #21675a;
+}
+
+#pati-ac {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 1020;
+}
+
+#pati {
+    padding: 0;
+    border: 0;
+    border-radius: 1.25rem;
+    width: min(26rem, 94vw);
+    max-height: 90dvh;
+    margin: auto 3vw 4dvh auto;
+    color: #163d35;
+    box-shadow: 0 16px 54px #14352d33;
+}
+
+#pati::backdrop { background: #102f2938; }
+#pati header { background: #175b4c; }
+#pati-akis {
+    background: #f1f7f4;
+    height: clamp(9rem, 30dvh, 19rem);
+    overflow-y: auto;
+}
+
+#pati-akis p {
+    background: white;
+    border-radius: 1rem 1rem 1rem .2rem;
+    padding: .7rem .9rem;
+    width: fit-content;
+    max-width: 92%;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    margin-bottom: .6rem;
+}
+
+#pati-akis .pati-soru {
+    background: #175b4c;
+    color: white;
+    margin-left: auto;
+    border-radius: 1rem 1rem .2rem 1rem;
+}
+
+#pati {
+    width: min(28rem, 94vw);
+    max-height: 92dvh;
+    margin: auto 2vw 3dvh auto;
+    font-size: .95rem;
+}
+#pati[open] { display: flex; flex-direction: column; }
+#pati > :not(#pati-akis) { flex: none; }
+#pati header {
+    background: linear-gradient(120deg, #103f38, #186759);
+    color: #d6f5e7;
+}
+#pati .pati-avatar { width: 3rem; height: 3rem; }
+#pati header small { font-size: .8rem; }
+#pati > .border-bottom { display: flex; align-items: center; gap: 1rem; }
+#pati .form-label { white-space: nowrap; margin: 0; }
+#pati-akis {
+    position: relative;
+    height: min(47dvh, 29rem);
+    min-height: 9rem;
+    overscroll-behavior: contain;
+    background: linear-gradient(155deg, #edf6f1, #f6f7f2);
+}
+#pati-akis p, #pati .pati-kart {
+    line-height: 1.5;
+    box-shadow: 0 2px 5px #173c320a;
+}
+#pati .pati-kart {
+    border: 1px solid #d6e7df;
+    background: white;
+    padding: 1rem;
+    border-radius: 1rem 1rem 1rem .25rem;
+    margin-bottom: .75rem;
+    overflow-wrap: anywhere;
+}
+#pati .pati-satir {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding: .6rem 0;
+    border-top: 1px solid #e3ede8;
+}
+#pati .pati-satir span { font-weight: 600; color: #146451; }
+#pati .pati-chip {
+    background: #f0faf5;
+    color: #155a49;
+    border: 1px solid #b8ddcf;
+    border-radius: 1.4rem;
+    font-size: .84rem;
+    font-weight: 600;
+    padding: .44rem .68rem;
+    margin: .15rem .22rem .15rem 0;
+}
+#pati .pati-chip:hover:enabled, #pati .pati-ana {
+    color: white;
+    background: #195e50;
+    border-color: #195e50;
+}
+#pati .pati-chip:disabled { opacity: .65; }
+#pati .pati-grid {
+    display: grid;
+    gap: .4rem;
+    grid-template-columns: repeat(auto-fit,minmax(4.1rem,1fr));
+    margin-bottom: .75rem;
+}
+#pati .pati-grid .pati-chip { margin: 0; border-radius: .65rem; }
+#pati-kisayol { gap: .2rem !important; }
+#pati-sor input { font-size: .9rem; }
+#pati-sor > * { min-height: 2.8rem; }
+#pati :focus-visible { outline: 3px solid #cf8f32; outline-offset: 2px; }
+@media (max-width: 480px) {
+    #pati { margin: auto; width: 96vw; max-width: 96vw; max-height: 96dvh; }
+    #pati .pati-chip { font-size: .8rem; padding: .46rem .48rem; }
+    #pati-sor input { font-size: 1rem; }
 }

@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -12,7 +12,13 @@ namespace VeterinerKlinikRandevuSistemi.Controllers;
 [Authorize(Roles = "Üye")]
 public class UyeController(ApplicationDbContext context, RandevuUygunlukServisi uygunlukServisi, AsiTakvimiServisi asiTakvimiServisi, RandevuKayitServisi randevuKayitServisi) : Controller
 {
-    public async Task<IActionResult> Index()
+    public Task<IActionResult> Index() => PaneliGetirAsync(false);
+
+    [HttpGet]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public Task<IActionResult> Pati() => PaneliGetirAsync(true);
+
+    private async Task<IActionResult> PaneliGetirAsync(bool asistan)
     {
         var uyeId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -21,15 +27,15 @@ public class UyeController(ApplicationDbContext context, RandevuUygunlukServisi 
             return Forbid();
         }
 
-        var uyeyeAitHayvanlar = context.EvcilHayvanlar
-            .AsNoTracking()
-            .Where(hayvan => hayvan.SahipID == uyeId);
+        var uyeyeAitHayvanlar = PatiSorgular.Hayvanlar(context, uyeId);
 
         var simdi = DateTime.Now;
 
         var yaklasanRandevular =
             from randevu in context.Randevular
             join hayvan in uyeyeAitHayvanlar on randevu.EvcilHayvanId equals hayvan.Id
+            join hekim in context.VeterinerHekimler on randevu.VeterinerHekimId equals hekim.Id
+            join hizmet in context.Hizmetler on randevu.HizmetId equals hizmet.Id
             where randevu.BaslangicZamani >= simdi
                 && (randevu.Durum == RandevuDurumu.Bekliyor
                     || randevu.Durum == RandevuDurumu.Onaylandi)
@@ -37,15 +43,40 @@ public class UyeController(ApplicationDbContext context, RandevuUygunlukServisi 
             select new UyeRandevuOzeti(
                 randevu.Id, randevu.EvcilHayvanId, randevu.HizmetId,
                 randevu.VeterinerHekimId, hayvan.HayvanAd,
+                hekim.HekimAdSoyad, hizmet.Ad, randevu.SureDk, randevu.Ucret,
                 randevu.BaslangicZamani, randevu.Durum);
 
         var model = new UyePaneliViewModel
         {
+            SonrakiAsilar = asistan ? [] : await asiTakvimiServisi.SonrakiAsilarAsync(uyeId, DateOnly.FromDateTime(simdi)),
             Hayvanlar = await uyeyeAitHayvanlar.OrderBy(h => h.HayvanAd).ToListAsync(),
             YaklasanRandevular = await yaklasanRandevular.ToListAsync()
         };
 
-        return View(model);
+        if (!asistan)
+            return View(model);
+
+        ViewBag.PatiHizmetler = new SelectList(await context.Hizmetler
+            .AsNoTracking().OrderBy(h => h.Ad).Select(h => new { h.Id, h.Ad }).ToListAsync(), "Id", "Ad");
+        return PartialView("_Pati", model);
+    }
+
+    [HttpGet]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> AsiTakvimi(int id)
+    {
+        var uyeId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(uyeId))
+            return Forbid();
+
+        var takvim = await asiTakvimiServisi.GetirAsync(uyeId, id);
+        if (takvim is null)
+            return NotFound();
+
+        var bugun = DateOnly.FromDateTime(DateTime.Today);
+        var dozlar = AsiTakvimiServisi.YaklasanDozlar(takvim.Kayitlar, bugun)
+            .Select(k => new { ad = k.AsiAdi, tarih = k.BirdahakiDozTarih?.ToString("dd.MM.yyyy") });
+        return Json(dozlar);
     }
     [HttpGet]
     public IActionResult Create()
@@ -408,13 +439,8 @@ public class UyeController(ApplicationDbContext context, RandevuUygunlukServisi 
         }
 
         var gecmis = await (
-            from randevu in context.Randevular.AsNoTracking()
-            join hayvan in context.EvcilHayvanlar
-                on randevu.EvcilHayvanId equals hayvan.Id
-            where hayvan.SahipID == uyeId
-                && (randevu.Durum == RandevuDurumu.Tamamlandi
-                    || randevu.Durum == RandevuDurumu.Reddedildi
-                    || randevu.Durum == RandevuDurumu.IptalEdildi)
+            from randevu in PatiSorgular.Gecmis(context, uyeId)
+            join hayvan in context.EvcilHayvanlar on randevu.EvcilHayvanId equals hayvan.Id
             orderby randevu.BaslangicZamani descending
             select new UyeRandevuGecmisiSatiri(
                 hayvan.HayvanAd,

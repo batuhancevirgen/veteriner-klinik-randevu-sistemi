@@ -1,112 +1,132 @@
-﻿@using VeterinerKlinikRandevuSistemi.Models
+@using VeterinerKlinikRandevuSistemi.Models
 @model UyePaneliViewModel
-
-<h1>Üye Paneli</h1>
-
-@if (TempData["UyeRandevuMesaji"] is string mesaj)
-{
-    <p class="alert alert-info" role="status">@mesaj</p>
+@{
+    ViewData["Title"] = "Üye paneli";
+    var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+    var sonraki = Model.YaklasanRandevular.FirstOrDefault();
 }
-
-<div class="row g-4">
-    <section class="col-md-6">
-        <div class="bg-white border rounded-3 shadow-sm p-3 p-lg-4 h-100">
-        <h2>Evcil Hayvanlarım</h2>
-
-        <a asp-action="Create" class="btn btn-primary mb-3">Evcil Hayvan Ekle</a>
-
-        @if (Model.Hayvanlar.Count == 0)
-        {
-            <p>Henüz evcil hayvan kaydı yok.</p>
-        }
-        else
-        {
-                <ul class="list-group list-group-flush">
-                    @foreach (var hayvan in Model.Hayvanlar)
-                    {
-                        <li class="list-group-item px-0 py-3">
-                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
-                                <div>
-                                    <strong>@hayvan.HayvanAd</strong>
-                                    <div class="small text-muted">@hayvan.HayvanTur</div>
-                                </div>
-
-                                <div class="d-flex flex-wrap gap-2">
-                                    <a asp-action="AsiGecmisi" asp-route-id="@hayvan.Id"
-                                       class="btn btn-outline-primary btn-sm">Aşı Geçmişi</a>
-                                    <a asp-action="Edit" asp-route-id="@hayvan.Id"
-                                       class="btn btn-outline-secondary btn-sm">Düzenle</a>
-                                    <a asp-action="Delete" asp-route-id="@hayvan.Id"
-                                       class="btn btn-outline-danger btn-sm">Sil</a>
-                                </div>
-                            </div>
-                        </li>
-                    }
-                </ul>
-        }
+<link rel="stylesheet" href="~/css/uye-paneli.css" asp-append-version="true" />
+<div class="uye-panel">
+    <div class="uye-ust">
+        <div>
+            <h1>Üye paneli</h1>
+            @if (sonraki != null)
+            {
+                <span>Sıradaki randevu · @sonraki.HayvanAdi · @sonraki.BaslangicZamani.ToString("d MMMM dddd, HH:mm", tr)</span>
+            }
+            else
+            {
+                <span>@DateTime.Today.ToString("d MMMM yyyy dddd", tr)</span>
+            }
         </div>
-    </section>
-
-    <section class="col-md-6">
-        <div class="bg-white border rounded-3 shadow-sm p-3 p-lg-4 h-100">
-        <h2>Yaklaşan Randevularım</h2>
-
-        <a asp-action="RandevuAl" class="btn btn-primary mb-3">Randevu Al</a>
-
-        <a asp-action="RandevuGecmisi" class="btn btn-outline-primary mb-3">
-            Randevu Geçmişim
-        </a>
-
-        @if (Model.YaklasanRandevular.Count == 0)
+        @if (Model.Hayvanlar.Count > 0)
         {
-            <p>Yaklaşan randevun yok.</p>
+            <a asp-action="RandevuAl" class="btn btn-light rounded-pill px-4">+ Randevu al</a>
         }
         else
         {
-            <ul>
-                @foreach (var randevu in Model.YaklasanRandevular)
+            <a asp-action="Create" class="btn btn-light rounded-pill px-4">+ Evcil hayvan ekle</a>
+        }
+    </div>
+    @if (TempData["UyeRandevuMesaji"] is string mesaj)
+    {
+        <p class="alert alert-info" role="status">@mesaj</p>
+    }
+    <div class="uye-icerik">
+        <section>
+            <div class="uye-baslik">
+                <h2>Evcil hayvanlarım</h2>
+                @if (Model.Hayvanlar.Count > 0)
                 {
-                        var onaylandi = randevu.Durum == RandevuDurumu.Onaylandi;
-                        var durum = onaylandi ? "Onaylandı" : "Bekliyor";
-                        <li class="list-group-item px-0 py-3">
-                            <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-2">
-                                <div>
-                                    <strong>@randevu.HayvanAdi</strong>
-                                    <div class="small text-muted">
-                                        @(randevu.BaslangicZamani.ToString("dd.MM.yyyy · HH:mm"))
-                                    </div>
-                                </div>
-
-                                <span class="badge rounded-pill @(onaylandi ? "bg-success" : "bg-warning text-dark")">
-                                    @durum
-                                </span>
-                            </div>
-
-                        @if (randevu.Durum == RandevuDurumu.Bekliyor)
-                        {
-                            <a asp-action="RandevuSaatiSec"
-                               asp-route-randevuId="@randevu.Id"
-                               asp-route-hayvanId="@randevu.EvcilHayvanId"
-                               asp-route-hizmetId="@randevu.HizmetId"
-                               asp-route-hekimId="@randevu.VeterinerHekimId"
-                               class="btn btn-outline-primary btn-sm">
-                                Saat Değiştir
-                            </a>
-
-                            <form asp-action="RandevuIptalEt"
-                                  asp-route-id="@randevu.Id"
-                                  method="post"
-                                  class="d-inline"
-                                  onsubmit="return confirm('Bu randevuyu iptal etmek istiyor musun?');">
-                                <button type="submit" class="btn btn-outline-danger btn-sm">
-                                    İptal Et
-                                </button>
-                            </form>
-                        }
-                    </li>
+                    <a asp-action="Create">+ Hayvan ekle</a>
                 }
-            </ul>
-        }
-        </div>
-    </section>
+            </div>
+            @if (Model.Hayvanlar.Count == 0)
+            {
+                <p class="uye-kart">Randevu almak ve aşı takvimini takip etmek için ilk evcil hayvanını ekle.</p>
+            }
+            @foreach (var h in Model.Hayvanlar)
+            {
+                var simge = h.HayvanTur.Trim().ToLower(tr) switch
+                {
+                    "kedi" => "🐱", "köpek" => "🐶", "kuş" => "🐦", "tavşan" => "🐰", _ => "🐾"
+                };
+                <article class="uye-kart">
+                    <div class="uye-profil">
+                        <span class="uye-simge" aria-hidden="true">@simge</span>
+                        <div>
+                            <h3>@h.HayvanAd</h3>
+                            <small>@h.HayvanTur · @h.HayvanIrk · @h.HayvanKg.ToString("0.##", tr) kg</small>
+                        </div>
+                    </div>
+                    <div class="uye-asi">
+                        @if (Model.SonrakiAsilar.TryGetValue(h.Id, out var asi))
+                        {
+                            <span>Sıradaki aşı · <strong>@asi.Ad</strong></span>
+                            <strong>@asi.Tarih.ToString("d MMMM yyyy", tr)</strong>
+                        }
+                        else
+                        {
+                            <span>Yaklaşan aşı tarihi kayıtlı değil.</span>
+                        }
+                    </div>
+                    <div class="uye-islem">
+                        <a asp-action="AsiGecmisi" asp-route-id="@h.Id">Aşı geçmişi</a>
+                        <a asp-action="RandevuAl" asp-route-hayvanId="@h.Id">Randevu al</a>
+                        <a asp-action="Edit" asp-route-id="@h.Id" class="ms-auto">Düzenle</a>
+                        <a asp-action="Delete" asp-route-id="@h.Id" class="text-danger">Sil</a>
+                    </div>
+                </article>
+            }
+        </section>
+        <section>
+            <div class="uye-baslik">
+                <h2>Yaklaşan randevularım</h2>
+                <a asp-action="RandevuGecmisi">Randevu geçmişi</a>
+            </div>
+            @if (sonraki == null)
+            {
+                <p class="uye-kart">Yaklaşan randevun yok.</p>
+            }
+            @foreach (var r in Model.YaklasanRandevular)
+            {
+                var bekliyor = r.Durum == RandevuDurumu.Bekliyor;
+                <article class="uye-kart">
+                    <div class="uye-profil">
+                        <div class="uye-takvim">
+                            <strong>@r.BaslangicZamani.ToString("dd")</strong>
+                            @r.BaslangicZamani.ToString("MMM", tr)
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="uye-satir">
+                                <h3>@r.HayvanAdi · @r.HizmetAdi</h3>
+                                <span class="uye-durum @(bekliyor ? "bekleyen" : "")">@(bekliyor ? "Onay bekliyor" : "Onaylandı")</span>
+                            </div>
+                            <div>@r.BaslangicZamani.ToString("dddd, HH:mm", tr) – @r.BaslangicZamani.AddMinutes(r.SureDk).ToString("HH:mm")</div>
+                            <small>Veteriner hekim · @r.HekimAdi</small>
+                        </div>
+                    </div>
+                    <div class="uye-alt">
+                        <strong>@r.Ucret.ToString("C2", tr)</strong>
+                        @if (bekliyor)
+                        {
+                            <div class="uye-islem">
+                                <a asp-action="RandevuSaatiSec" asp-route-randevuId="@r.Id"
+                                   asp-route-hayvanId="@r.EvcilHayvanId" asp-route-hizmetId="@r.HizmetId"
+                                   asp-route-hekimId="@r.VeterinerHekimId">Saat değiştir</a>
+                                <form asp-action="RandevuIptalEt" asp-route-id="@r.Id" method="post"
+                                      onsubmit="return confirm('Bu randevuyu iptal etmek istiyor musun?');">
+                                    <button class="btn btn-sm btn-outline-danger">İptal et</button>
+                                </form>
+                            </div>
+                        }
+                        else
+                        {
+                            <small>@r.SureDk dakika</small>
+                        }
+                    </div>
+                </article>
+            }
+        </section>
+    </div>
 </div>

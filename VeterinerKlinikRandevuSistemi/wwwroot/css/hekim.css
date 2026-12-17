@@ -1,0 +1,47 @@
+.hekim-ust, .hekim-kart {
+    border-radius: 1.25rem;
+    padding: clamp(1rem, 2.2vw, 2rem);
+}
+.hekim-ust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    background: linear-gradient(110deg, #10372f, #206b5b);
+    color: white;
+    margin-bottom: 1.5rem;
+}
+.clinic-shell main .hekim h1 { color: white; font-size: clamp(1.5rem, 3vw, 2.2rem); margin: 0; }
+.hekim-sayilar { display: grid; grid-template-columns: repeat(3, 1fr); }
+.hekim-sayilar a {
+    color: #e3f7ee;
+    text-decoration: none;
+    border-left: 1px solid #ffffff45;
+    padding: 0 clamp(.55rem, 1.6vw, 1.5rem);
+    font-size: .9rem;
+}
+.hekim-sayilar strong { display: block; color: white; font-size: 1.9rem; }
+.hekim-sayilar a:hover { text-decoration: underline; }
+.hekim-grid { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 1.5rem; align-items: start; }
+.hekim-kart { background: white; border: 1px solid #dce8e3; box-shadow: 0 6px 24px #143f3508; }
+.hekim h2 { font-size: 1.3rem; margin-bottom: 1rem; font-weight: 700; }
+.hekim nav { display: flex; flex-wrap: wrap; gap: .25rem; }
+.hekim nav a { color: #215c50; font-size: .9rem; text-decoration: none; padding: .45rem .65rem; border-radius: .6rem; }
+.hekim nav a:hover { background: #edf6f3; }
+.hekim nav a[aria-current] { background: #206557; color: white; }
+.hekim h3 { font-size: .95rem; color: #48685f; margin: 1.6rem 0 0; padding-bottom: .7rem; }
+.hekim-satir, .hekim-gun { display: flex; gap: 1rem; border-top: 1px solid #e3ece8; align-items: center; }
+.hekim-satir { padding: 1.1rem 0; flex-wrap: wrap; }
+.hekim-saat { display: grid; padding-right: 1rem; border-right: 2px solid #a4d8c8; }
+.hekim-saat strong { font-size: 1.2rem; }
+.hekim-saat small { color: #64756f; }
+.hekim-durum { font-size: .8rem; padding: .15rem .6rem; border-radius: 2rem; color: #15594a; background: #e3f5ed; }
+.hekim-durum.bekle { background: #fff1d3; color: #814807; }
+.hekim summary { color: #196453; font-weight: 600; }
+.hekim-gun { font-size: .9rem; padding: .85rem .5rem; justify-content: space-between; }
+.hekim-gun.bugun { background: #e7f6ef; color: #15594a; border-radius: .5rem; }
+@media(max-width: 960px) {
+    .hekim-grid { grid-template-columns: minmax(0, 1fr); }
+    .hekim-sayilar { width: 100%; }
+}

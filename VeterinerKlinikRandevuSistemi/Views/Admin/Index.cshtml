@@ -1,43 +1,84 @@
-﻿@{
-    ViewData["Title"] = "Yönetim Paneli";
-
-    var panelBaglantilari = new[]
-    {
-        (Baslik: "Randevu Yönetimi", Controller: "RandevuYonetimi", Action: "Index",
-            Aciklama: "Bekleyen randevuları onayla veya reddet."),
-        (Baslik: "Klinik Hizmetleri", Controller: "Hizmetler", Action: "Index",
-            Aciklama: "Hizmetleri, süreleri ve ücretleri düzenle."),
-        (Baslik: "Veteriner Hekim Yönetimi", Controller: "VeterinerHekimler", Action: "Index",
-            Aciklama: "Hekim profillerini, hizmetlerini ve müsaitlik saatlerini yönet."),
-        (Baslik: "Uzmanlık Alanları", Controller: "Uzmanliklar", Action: "Index",
-            Aciklama: "Hekimlere atanabilecek uzmanlıkları tanımla."),
-        (Baslik: "Klinik Çalışma Saatleri", Controller: "KlinikSaatleri", Action: "Index",
-            Aciklama: "Kliniğin haftalık açık olduğu saatleri belirle."),
-        (Baslik: "Aşı Kaydı Ekle", Controller: "AsiKayitlari", Action: "Create",
-            Aciklama: "Bir evcil hayvan için yeni aşı kaydı oluştur."),
-        (Baslik: "Aşı Kayıtları", Controller: "AsiKayitlari", Action: "Index",
-            Aciklama: "Mevcut aşı kayıtlarını görüntüle ve düzenle.")
+@using VeterinerKlinikRandevuSistemi.Models
+@model AdminPaneli
+@{
+    ViewData["Title"] = "Yönetim paneli";
+    var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+    var menu = new[] {
+        ("VeterinerHekimler", "Veteriner hekimler", "Hizmetler, uzmanlıklar ve mesai"),
+        ("Hizmetler", "Klinik hizmetleri", "Ücret ve muayene süresi"),
+        ("AsiKayitlari", "Aşı kayıtları", "Aşı geçmişi ve sonraki dozlar"),
+        ("KlinikSaatleri", "Çalışma saatleri", "Haftalık açılış ve kapanış"),
+        ("Uzmanliklar", "Uzmanlık alanları", "Hekimlerin uzmanlık seçenekleri")
     };
 }
-
-<h1>Yönetim Paneli</h1>
-
-<div class="row g-3">
-    @foreach (var baglanti in panelBaglantilari)
-    {
-        <div class="col-12 col-md-6 col-xl-4">
-            <article class="card h-100 shadow-sm">
-                <div class="card-body p-4">
-                    <h2 class="h5">
-                        <a asp-area="" asp-controller="@baglanti.Controller"
-                           asp-action="@baglanti.Action"
-                           class="link-success stretched-link">
-                            @baglanti.Baslik
-                        </a>
-                    </h2>
-                    <p class="text-muted mb-0">@baglanti.Aciklama</p>
-                </div>
-            </article>
+<link rel="stylesheet" href="~/css/yonetim.css" asp-append-version="true" />
+<div class="yonetim">
+    <div class="yonetim-baslik">
+        <div>
+            <h1>Yönetim paneli</h1>
+            <span>@Model.HekimSayisi veteriner hekim · @Model.HayvanSayisi kayıtlı hayvan</span>
         </div>
-    }
+        <a asp-controller="AsiKayitlari" asp-action="Create" class="btn btn-light rounded-pill px-3">+ Aşı kaydı ekle</a>
+    </div>
+    <div class="yonetim-grid">
+        <section class="yonetim-kart">
+            <div class="yonetim-tarih">
+                <h2>Günlük program</h2>
+                <form method="get" asp-action="Index" class="input-group">
+                    <input type="date" name="tarih" class="form-control" aria-label="Program tarihi"
+                           value="@Model.Gun.ToString("yyyy-MM-dd")" required />
+                    <button class="btn btn-primary">Göster</button>
+                </form>
+            </div>
+            <div class="yonetim-tarih my-3">
+                <strong>@Model.Gun.ToString("d MMMM yyyy dddd", tr) · @Model.Program.Count randevu</strong>
+                <nav class="btn-group" aria-label="Gün seçimi">
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Index" aria-label="Önceki gün"
+                       asp-route-tarih="@Model.Gun.AddDays(-1).ToString("yyyy-MM-dd")">‹</a>
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Index">Bugün</a>
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Index" aria-label="Sonraki gün"
+                       asp-route-tarih="@Model.Gun.AddDays(1).ToString("yyyy-MM-dd")">›</a>
+                </nav>
+            </div>
+            @if (Model.Program.Count == 0)
+            {
+                <p class="yonetim-bos">Bu gün için planlanmış randevu yok.</p>
+            }
+            @foreach (var r in Model.Program)
+            {
+                <article class="yonetim-kayit">
+                    <time>@r.BaslangicZamani.ToString("HH:mm")</time>
+                    <div class="flex-grow-1">
+                        <strong>@r.HayvanAdi · @r.HizmetAdi</strong>
+                        <div class="small text-muted">@r.HekimAdi</div>
+                    </div>
+                    @if (r.Durum == RandevuDurumu.Bekliyor)
+                    {
+                        <a asp-controller="RandevuYonetimi" asp-action="Index"
+                           class="yonetim-bekliyor">Onay bekliyor ↗</a>
+                    }
+                    else
+                    {
+                        <span class="yonetim-durum">@(r.Durum == RandevuDurumu.Onaylandi ? "Onaylandı" : "Tamamlandı")</span>
+                    }
+                </article>
+            }
+        </section>
+        <aside>
+            <a class="yonetim-incele" asp-controller="RandevuYonetimi" asp-action="Index">
+                <strong>@Model.Bekleyen</strong>
+                <span>Onay bekleyen randevu<small>Tüm tarihler · Randevu yönetimi</small></span>
+                <span aria-hidden="true">↗</span>
+            </a>
+            <nav class="yonetim-kart" aria-label="Klinik yönetimi">
+                <h2>Klinik yönetimi</h2>
+                @foreach (var (controller, ad, aciklama) in menu)
+                {
+                    <a asp-controller="@controller" asp-action="Index">
+                        <span>@ad<small>@aciklama</small></span><span aria-hidden="true">›</span>
+                    </a>
+                }
+            </nav>
+        </aside>
+    </div>
 </div>

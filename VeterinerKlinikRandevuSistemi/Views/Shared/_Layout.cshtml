@@ -26,6 +26,10 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="hekimler">Hekimler</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index"
+                               asp-fragment="calisma-saatleri">Çalışma saatleri</a>
+                        </li>
                         @if (User.IsInRole("Üye"))
                             {
                                 <li class="nav-item">
@@ -69,6 +73,18 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    @{
+        var patiYonetim = User.IsInRole("Admin") &&
+            (!User.IsInRole("Üye") || ViewContext.RouteData.Values["controller"]?.ToString() == "Admin");
+        var patiController = patiYonetim ? "Admin" : "Uye";
+    }
+    @if (User.Identity?.IsAuthenticated == true && (patiYonetim || User.IsInRole("Üye")))
+    {
+        <button type="button" id="pati-ac" class="btn btn-primary rounded-pill shadow px-4 py-2"
+                aria-haspopup="dialog" data-url="@Url.Action("Pati", patiController, new { area = "" })">🐾 Pati Asistan</button>
+        <script src="~/js/klinik-mcp.js" asp-append-version="true"></script>
+        <script src="~/js/pati.js" asp-append-version="true"></script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

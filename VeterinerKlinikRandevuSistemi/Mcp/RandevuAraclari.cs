@@ -12,6 +12,11 @@ namespace VeterinerKlinikRandevuSistemi.Mcp;
 [McpServerToolType]
 public static class RandevuAraclari
 {
+    [McpServerTool(Name = "hekimleri_listele")]
+    [Description("Klinik hekimlerinin adlarını, uzmanlıklarını ve verdikleri hizmetleri listeler.")]
+    public static Task<List<KlinikHekimKart>> HekimleriListele(ApplicationDbContext context)
+        => HekimRehberi.ListeleAsync(context);
+
     [McpServerTool(Name = "uygun_saatler")]
     [Description("Seçilen hekim, hizmet ve tarih için boş randevu başlangıç saatlerini getirir.")]
     public static async Task<string[]> UygunSaatler(

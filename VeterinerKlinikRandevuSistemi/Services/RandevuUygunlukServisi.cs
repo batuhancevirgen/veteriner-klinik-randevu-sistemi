@@ -6,12 +6,15 @@ namespace VeterinerKlinikRandevuSistemi.Services;
 
 public class RandevuUygunlukServisi(ApplicationDbContext context)
 {
+    public const int GunSayisi = 14;
+    public const int AdimDk = 15;
+
     public async Task<SortedDictionary<DateOnly, List<TimeOnly>>> UygunGunleriGetirAsync(
         int hekimId, int hizmetSuresi, int? randevuId = null, DateOnly? tarih = null)
     {
         var simdi = DateTime.Now;
         var ilkGun = tarih?.ToDateTime(TimeOnly.MinValue) ?? simdi.Date;
-        var sonGun = ilkGun.AddDays(tarih.HasValue ? 1 : 14);
+        var sonGun = ilkGun.AddDays(tarih.HasValue ? 1 : GunSayisi);
 
         var klinikSaatleri = await context.KlinikCalismaSaatler
      .AsNoTracking()
@@ -41,7 +44,7 @@ public class RandevuUygunlukServisi(ApplicationDbContext context)
             {
                 var uygunSaatler = new List<TimeOnly>();
 
-                for (var dakika = 0; dakika < 24 * 60; dakika += 15)
+                for (var dakika = 0; dakika < 24 * 60; dakika += AdimDk)
                 {
                     var baslangic = gun.AddMinutes(dakika);
                     var bitis = baslangic.AddMinutes(hizmetSuresi);

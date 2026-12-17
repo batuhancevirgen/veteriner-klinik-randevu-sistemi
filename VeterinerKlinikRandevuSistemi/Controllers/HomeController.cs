@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using VeterinerKlinikRandevuSistemi.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinikRandevuSistemi.Data;
@@ -13,33 +14,11 @@ public class HomeController(ApplicationDbContext context) : Controller
     {
         arama = arama?.Trim();
 
-        var hizmetler = await context.Hizmetler
-            .AsNoTracking()
-            .OrderBy(hizmet => hizmet.Ad)
-            .ToListAsync();
+        var hizmetler = await PatiSorgular.Hizmetler(context).ToListAsync();
 
-        var hekimler = await context.VeterinerHekimler
-            .AsNoTracking()
-            .Where(hekim => !hizmetId.HasValue || context.HekimHizmetler.Any(eslesme =>
-                eslesme.VeterinerHekimId == hekim.Id && eslesme.HizmetId == hizmetId))
-            .OrderBy(hekim => hekim.HekimAdSoyad)
-            .Select(hekim => new { hekim.Id, hekim.HekimAdSoyad })
-            .ToListAsync();
+        var hekimler = await HekimRehberi.ListeleAsync(context, hizmetId);
 
-        var uzmanliklar = await context.HekimlikUzmanlikAlanlari
-            .AsNoTracking()
-            .Where(eslesme => eslesme.Uzmanlik != null)
-            .OrderBy(eslesme => eslesme.Uzmanlik!.Ad)
-            .Select(eslesme => new { eslesme.VeterinerHekimId, eslesme.Uzmanlik!.Ad })
-            .ToListAsync();
-
-        var uzmanliklarHekimeGore = uzmanliklar.ToLookup(x => x.VeterinerHekimId, x => x.Ad);
-
-        var saatler = await context.KlinikCalismaSaatler
-            .AsNoTracking()
-            .OrderBy(saat => ((int)saat.Gun + 6) % 7)
-            .ThenBy(saat => saat.AcilisSaat)
-            .ToListAsync();
+        var saatler = await PatiSorgular.Saatler(context).ToListAsync();
 
         var turkce = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
         var gorunenHizmetler = string.IsNullOrEmpty(arama)
@@ -49,8 +28,7 @@ public class HomeController(ApplicationDbContext context) : Controller
 
         return View(new KlinikAnaSayfaModel(
             arama, hizmetId, hizmetler, gorunenHizmetler,
-            hekimler.Select(hekim => new KlinikHekimKart(
-                hekim.HekimAdSoyad, uzmanliklarHekimeGore[hekim.Id].ToArray())).ToList(),
+            hekimler,
             saatler));
     }
 
@@ -65,8 +43,6 @@ public class HomeController(ApplicationDbContext context) : Controller
         return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
 }
-
-public record KlinikHekimKart(string AdSoyad, IReadOnlyList<string> Uzmanliklar);
 
 public record KlinikAnaSayfaModel(
     string? Arama,

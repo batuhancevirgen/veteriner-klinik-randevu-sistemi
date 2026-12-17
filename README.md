@@ -7,11 +7,11 @@
 
 ## Proje Tanıtımı
 
-Bu uygulama, bir veteriner kliniğinde randevuları ve evcil hayvanların aşı ve muayene kayıtlarını tek bir yerden takip etmek için geliştirilecektir. 
-Hayvan sahipleri, sisteme giriş yaptıklarında evcil hayvanlarını ve yaklaşan randevularını aynı ekranda görebilecek, aşı geçmişlerini inceleyebilecek ve uygun bir veteriner hekimden randevu alabilecektir.
-Yeni randevular ve saati değiştirilen bekleyen randevular, ilgili veteriner hekimin veya yöneticinin onayına sunulacaktır.
-Hayvan sahipleri, yapay zekâ asistanı üzerinden evcil hayvanlarının bir sonraki aşı tarihini de sorgulayabilecektir.
+Hayvan sahipleri evcil hayvanlarını kaydeder, aşı ve muayene geçmişlerini inceler, hizmet ve tarih seçerek uygun veteriner hekimlerden randevu alır. Üye, onay bekleyen randevusunun saatini değiştirebilir veya randevuyu iptal edebilir.
 
+Hekimler kendi programlarını ve haftalık çalışma saatlerini görür. Yönetici veya ilgili hekim randevu taleplerini onaylar ya da reddeder. Muayene süresi dolduğunda ilgili hekim muayene notunu kaydeder. Yönetici günlük programı, hekimleri, hizmetleri, çalışma saatlerini ve aşı kayıtlarını yönetir.
+
+Üye oturumu açıldığında Pati Asistan, Türkçe anahtar kelimeler ve hazır seçeneklerle aşı tarihlerini, yaklaşan randevuları ve uygun saatleri sorgular. Harici asistanlar aşağıdaki MCP sunucusu üzerinden uygulamanın servislerini çağırabilir.
 
 ## Veritabanı ER Diyagramı
 
@@ -49,7 +49,19 @@ GET /api/randevular/uygun-saatler?hizmetId=1&tarih=2026-12-21
 
 Geçerli bir sorguda boş saat yoksa `200 OK` ile `[]` döner. Geçersiz tarih veya hizmet kimliği için `400 Bad Request`, veritabanında bulunmayan pozitif hizmet kimliği için `404 Not Found` döner.
 
-## MCP Araç Çağrısı Örneği
+## MCP sunucusu
+
+HTTP üzerinden çalışan `/mcp` uç noktası oturum gerektirir. İstemci `initialize` ve `notifications/initialized` adımlarından sonra `tools/list` ile araçları keşfeder ve `tools/call` ile çağırır.
+
+| Araç | Parametreler | İşlev ve yetki |
+| --- | --- | --- |
+| `uygun_saatler` | `hekimId`, `hizmetId`, `tarih` | Üye, veteriner ve yönetici seçilen hekimin boş başlangıç saatlerini sorgulayabilir. Tarih bugünden itibaren 14 günlük aralıkta olmalıdır. |
+| `asi_takvimi` | `hayvanId` | Üye kendi hayvanının aşı adlarını, uygulama tarihlerini ve kayıtlı sonraki doz tarihlerini görür. |
+| `randevu_olustur` | `hayvanId`, `hizmetId`, `hekimId`, `tarih`, `saat` | Üye kendi hayvanı için bekleyen bir randevu oluşturur. Başarılı işlemde randevu kimliği ve durum, çakışmada hata açıklaması döner. |
+
+Tarih biçimi `yyyy-MM-dd`, saat biçimi `HH:mm` şeklindedir. Test sırasında oturum açan üyeye ait hayvan kimliği ve güncel bir tarih kullanılmalıdır. Randevu oluşturma çağrısı veritabanına kayıt ekler.
+
+### MCP araç çağrısı örneği
 
 Tarayıcı tabanlı MCP test istemcisiyle `uygun_saatler` aracı çağrıldı.
 İstekte veteriner hekim kimliği `2`, hizmet kimliği `1` ve tarih

@@ -1,0 +1,46 @@
+.yonetim { --cizgi: #dce8e2; --yesil: #18594c; }
+.yonetim-baslik, .yonetim-tarih, .yonetim-kayit, .yonetim-incele, .yonetim aside nav a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+.yonetim-baslik, .yonetim-tarih, .yonetim-kayit { flex-wrap: wrap; }
+.yonetim-baslik, .yonetim-kart, .yonetim-incele {
+    padding: clamp(1.1rem, 2.5vw, 2rem);
+    border-radius: 1.25rem;
+}
+.yonetim-baslik {
+    background: linear-gradient(110deg, #10372f, #206b5b);
+    color: #d6eee6;
+    margin-bottom: 1.5rem;
+}
+.clinic-shell main .yonetim h1 { color: white; font-size: 2rem; margin-bottom: .4rem; }
+.yonetim h2 { font-size: 1.3rem; font-weight: 700; margin: 0; }
+.yonetim-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 32%);
+    align-items: start;
+    gap: 1.5rem;
+}
+.yonetim-kart { background: white; border: 1px solid var(--cizgi); }
+.yonetim-tarih form { width: min(100%, 15rem); }
+.yonetim-kayit { padding: 1rem 0; border-top: 1px solid var(--cizgi); }
+.yonetim-kayit time { font-weight: 700; color: var(--yesil); padding-right: 1rem; border-right: 2px solid #96d2c2; }
+.yonetim-durum, .yonetim-bekliyor { padding: .3rem .75rem; border-radius: 2rem; font-size: .85rem; }
+.yonetim-durum { background: #e5f7f0; color: var(--yesil); }
+.yonetim-bos { background: #f6faf7; text-align: center; padding: 2rem .8rem; border-radius: .7rem; margin: 0; }
+.yonetim aside a { text-decoration: none; font-weight: 600; }
+.yonetim aside a:hover { text-decoration: underline; }
+.yonetim-incele, .yonetim-bekliyor { background: #fff1d6; color: #754508; }
+.yonetim-incele { margin-bottom: 1rem; padding: 1.25rem; }
+.yonetim-incele strong { font-size: 2.1rem; }
+.yonetim-incele span:first-of-type { flex-grow: 1; }
+.yonetim aside small { display: block; font-weight: 400; font-size: .84rem; }
+.yonetim aside nav a { color: var(--yesil); padding: .9rem 0; }
+.yonetim aside nav a + a { border-top: 1px solid var(--cizgi); }
+.yonetim aside nav a:last-child { padding-bottom: 0; }
+.yonetim aside nav small { color: #576f68; }
+@media (max-width: 930px) {
+    .yonetim-grid { grid-template-columns: minmax(0, 1fr); }
+}

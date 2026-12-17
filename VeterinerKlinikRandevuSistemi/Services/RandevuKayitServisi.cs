@@ -17,6 +17,12 @@ public class RandevuKayitServisi(ApplicationDbContext context)
             return (null, "Randevu başlangıcı gelecekte olmalı.", false);
         }
 
+        if (baslangic >= DateTime.Today.AddDays(RandevuUygunlukServisi.GunSayisi))
+            return (null, "Bugün dahil önümüzdeki 14 gün içinde bir tarih seç.", false);
+
+        if (secilenSaat.Ticks % TimeSpan.FromMinutes(RandevuUygunlukServisi.AdimDk).Ticks != 0)
+            return (null, "Başlangıç saatini 15 dakikalık aralıklardan seç.", false);
+
         await using var transaction = await context.Database
             .BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
 
