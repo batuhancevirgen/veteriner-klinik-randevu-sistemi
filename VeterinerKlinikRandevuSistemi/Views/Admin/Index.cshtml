@@ -55,7 +55,7 @@
                     @if (r.Durum == RandevuDurumu.Bekliyor)
                     {
                         <a asp-controller="RandevuYonetimi" asp-action="Index"
-                           class="yonetim-bekliyor">Onay bekliyor ↗</a>
+                           class="yonetim-bekliyor">@(r.BaslangicZamani > DateTime.Now ? "Onay bekliyor" : "Süresi geçti") ↗</a>
                     }
                     else
                     {

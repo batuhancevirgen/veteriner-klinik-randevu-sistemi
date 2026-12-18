@@ -41,10 +41,17 @@ else
                         {
                             <form asp-action="KararVer" asp-route-id="@randevu.Id"
                                   method="post" class="d-flex flex-wrap gap-2">
-                                <button type="submit" name="onayla" value="true"
+                                @if (randevu.BaslangicZamani > DateTime.Now)
+                                {
+                                    <button type="submit" name="onayla" value="true"
                                         class="btn btn-success btn-sm">
                                     Onayla
                                 </button>
+                                }
+                                else
+                                {
+                                    <span class="small text-muted align-self-center">Süresi geçti</span>
+                                }
                                 <button type="submit" name="onayla" value="false"
                                         class="btn btn-outline-danger btn-sm">
                                     Reddet

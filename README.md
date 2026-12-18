@@ -22,6 +22,8 @@ Hekimler kendi programlarını ve haftalık çalışma saatlerini görür. Yöne
 
 Randevu araması bugün dahil 14 günü kapsar. Başlangıç saatleri 15 dakikalık aralıklarla sunulur. Hizmetin tamamı hem kliniğin hem hekimin çalışma aralığına sığmalıdır. Kayıt sırasında sahiplik ve çakışma tekrar kontrol edilir. Randevu alındığı andaki ücret ve süre saklanır. İptal edilen kayıt geçmişte görünür ve saati yeniden açılır.
 
+Başlangıç saati geçen bekleyen randevuları yönetici veya ilgili hekim reddedebilir. Bu randevular onaylanamaz.
+
 ## Uygulama ekranları
 
 ![Ana sayfa ve hizmet ücretleri](docs/ekranlar/ana-sayfa.webp)
@@ -73,29 +75,24 @@ Randevu araması bugün dahil 14 günü kapsar. Başlangıç saatleri 15 dakikal
 
 </details>
 
-## Windows üzerinde yerel kurulum
+## Kurulum ve çalıştırma
 
-.NET 10 SDK, SQL Server Express LocalDB ve EF Core 10 komut satırı aracı gerekir. Daha yeni bir SDK kullanılıyorsa ASP.NET Core 10 çalışma zamanı da kurulu olmalıdır. PowerShell'de depo kökünden başlayın.
+Proje .NET 10, ASP.NET Core MVC, Entity Framework Core ve SQL Server kullanır.
 
-```powershell
-dotnet --list-sdks
-dotnet ef --version
-```
-
-EF aracı kurulu değilse `dotnet tool install --global dotnet-ef --version 10.0.13` komutunu çalıştırın. Sonra aşağıdaki komutlarla önce ön koşulları kontrol edin, ardından uygulamayı başlatın.
+1. .NET 10 SDK, SQL Server ve EF Core 10 komut satırı aracını (`dotnet-ef`) kurun.
+2. Visual Studio'da `VeterinerKlinikRandevuSistemi.csproj` dosyasını açın. Projeye sağ tıklayıp **Kullanıcı Gizli Dizilerini Yönet** seçeneğini kullanın.
+3. `ConnectionStrings:DefaultConnection` için kendi SQL Server bağlantınızı, `AdminHesabi:Eposta` için `g221210078@sakarya.edu.tr` adresini ve `AdminHesabi:Parola` için ödev yönergesindeki parolayı girin. Parolaları ve API anahtarlarını depoya eklemeyin.
+4. Depo kökünde PowerShell açıp aşağıdaki komutları çalıştırın.
 
 ```powershell
-.\YerelBaslat.ps1 -Kontrol
-.\YerelBaslat.ps1
+Set-Location .\VeterinerKlinikRandevuSistemi
+$env:ASPNETCORE_ENVIRONMENT = "Development"
+dotnet restore
+dotnet ef database update
+dotnet run --launch-profile https
 ```
 
-Başlatıcı, Windows kimlik doğrulamasıyla `(localdb)\MSSQLLocalDB` üzerindeki `VeterinerKlinikSunum` veritabanını kullanır. Migration'ları uygular ve yönetici parolasını gizli olarak ister. Yerel değerlendirmede ödev yönergesindeki parolayı girin. Yönetici adresi `g221210078@sakarya.edu.tr` olarak ayarlanır. Mevcut bir hesabın parolası değiştirilmez. Ayarlar yalnızca o çalıştırma için geçerlidir. Sonraki açılışlarda aynı betiği kullanın.
-
-Uygulama [https://localhost:7159](https://localhost:7159) adresinde açılır. Yeni veritabanında klinik verileri boş gelir. Yöneticiyle hizmet ve çalışma saati ekleyin. Hekim için kayıtlı bir hesap kullanarak hekim profilini oluşturun, hizmet atayın ve müsaitlik tanımlayın. Ayrı bir üye hesabıyla e-posta onayını tamamlayın, hayvan ekleyin ve uygun saat arayın.
-
-### Mevcut SQL Server ile çalıştırma
-
-Visual Studio üzerinden çalıştırırken kendi SQL Server bağlantınızı `ConnectionStrings:DefaultConnection` ile tanımlayın. Geliştirme ortamında `AdminHesabi:Eposta` ve `AdminHesabi:Parola` ayarları gereklidir. Bunları Visual Studio'da proje menüsündeki **Kullanıcı Gizli Dizilerini Yönet** bölümünde saklayın. İlk çalıştırmadan önce proje dizininde `dotnet ef database update` çalıştırın. Bağlantı parolalarını ve API anahtarlarını depoya eklemeyin.
+Tarayıcıda [uygulamayı açın](https://localhost:7159). İlk çalıştırmada uygulama rolleri ve eksikse yönetici hesabını oluşturur. Mevcut yönetici parolası korunur. Yeni veritabanında yönetici panelinden hizmetleri, çalışma saatlerini ve hekimleri tanımlayın.
 
 ## Pati Asistan
 

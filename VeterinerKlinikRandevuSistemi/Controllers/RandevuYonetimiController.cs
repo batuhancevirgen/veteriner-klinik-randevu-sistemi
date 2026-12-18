@@ -99,7 +99,8 @@ public class RandevuYonetimiController(ApplicationDbContext context) : Controlle
             : RandevuDurumu.Reddedildi;
 
         var etkilenenSatir = await ErisilebilirRandevular()
-            .Where(r => r.Id == id && r.Durum == RandevuDurumu.Bekliyor)
+            .Where(r => r.Id == id && r.Durum == RandevuDurumu.Bekliyor &&
+                        (!onayla.Value || r.BaslangicZamani > DateTime.Now))
             .ExecuteUpdateAsync(guncelle => guncelle
                 .SetProperty(r => r.Durum, yeniDurum));
 
@@ -110,7 +111,7 @@ public class RandevuYonetimiController(ApplicationDbContext context) : Controlle
         else
         {
             TempData["RandevuMesaji"] =
-                "Bu randevu zaten işlenmiş veya bu randevuya erişimin yok.";
+                "İşlem yapılamadı. Randevu işlenmiş olabilir veya erişim iznin yok. Başlangıç saati geçen talepler onaylanamaz.";
         }
 
         return RedirectToAction(nameof(Index));

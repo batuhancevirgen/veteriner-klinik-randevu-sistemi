@@ -67,7 +67,14 @@
                         @if (r.Durum == RandevuDurumu.Bekliyor)
                         {
                             <form asp-action="KararVer" asp-route-id="@r.Id" method="post" class="d-flex gap-2">
-                                <button name="onayla" value="true" class="btn btn-primary btn-sm">Onayla</button>
+                                @if (r.Baslangic > DateTime.Now)
+                                {
+                                    <button name="onayla" value="true" class="btn btn-primary btn-sm">Onayla</button>
+                                }
+                                else
+                                {
+                                    <span class="small text-muted align-self-center">Süresi geçti</span>
+                                }
                                 <button name="onayla" value="false" class="btn btn-outline-danger btn-sm"
                                         onclick="return confirm('Randevuyu reddetmek istiyor musun?')">Reddet</button>
                             </form>
